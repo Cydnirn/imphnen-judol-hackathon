@@ -126,11 +126,26 @@ def cmd_inspect(args) -> int:
             except json.JSONDecodeError:
                 current = {}
         if isinstance(suggested, dict):
-            current.update(suggested)
+            selectors_map = current.get("selectors")
+            if not isinstance(selectors_map, dict):
+                selectors_map = {}
+                current["selectors"] = selectors_map
+            merged_roles = 0
+            for role, candidates in suggested.items():
+                if not isinstance(candidates, list) or not candidates:
+                    continue
+                existing = selectors_map.get(role)
+                existing_list = existing if isinstance(existing, list) else []
+                combined: list[str] = []
+                for sel in [*candidates, *existing_list]:
+                    if isinstance(sel, str) and sel and sel not in combined:
+                        combined.append(sel)
+                selectors_map[role] = combined
+                merged_roles += 1
         else:  # pragma: no cover - defensive
-            current = suggested
+            merged_roles = 0
         runner._write_json_atomic(target, current)
-        print(f"merged {len(suggested)} suggested selector(s) into {target}", file=sys.stderr)
+        print(f"merged {merged_roles} suggested selector role(s) into {target}", file=sys.stderr)
     elif args.write_selectors:
         print("no suggested_selectors in the report; the selectors file was left alone",
               file=sys.stderr)

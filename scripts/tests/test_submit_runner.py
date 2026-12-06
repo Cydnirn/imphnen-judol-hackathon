@@ -876,13 +876,86 @@ class TestCli(TempLedgerCase):
         self.assertIn("BLOCKED", proc.stderr)
 
     def test_portal_driver_is_lazy(self) -> None:
-        """--help and --dry-run must work with no scripts/submit/portal.py present."""
-        self.assertFalse((SCRIPTS_DIR / "submit" / "portal.py").exists())
+        """Importing auto_submit and running --help must not eagerly load portal.py."""
+        probe = subprocess.run(
+            [sys.executable, "-c",
+             "import sys, scripts.auto_submit; "
+             "assert 'scripts.submit.portal' not in sys.modules"],
+            capture_output=True, text=True, cwd=str(REPO_ROOT),
+        )
+        self.assertEqual(probe.returncode, 0, probe.stderr)
         proc = self._run("--help")
         self.assertEqual(proc.returncode, 0)
         source = (SCRIPTS_DIR / "auto_submit.py").read_text(encoding="utf-8")
         self.assertIn("from scripts.submit.portal import CdpPortalDriver  # lazy on purpose",
                       source)
+
+    def test_make_driver_wires_cdp_portal_driver(self) -> None:
+        """After merging submit-cdp, make_driver instantiates CdpPortalDriver cleanly."""
+        import scripts.auto_submit as auto_submit
+        from scripts.submit.portal import CdpPortalDriver
+
+        driver = auto_submit.make_driver(
+            selectors=str(SCRIPTS_DIR / "submit" / "selectors.json"),
+            profile_dir=str(self.tmp / "ext-profile"),
+            cdp_port=9229,
+        )
+        self.assertIsInstance(driver, CdpPortalDriver)
+        self.assertEqual(driver.cdp_port, 9229)
+
+    def test_inspect_write_selectors_preserves_nested_schema(self) -> None:
+        """--write-selectors merges suggested roles inside selectors.json['selectors']."""
+        import argparse
+        import scripts.auto_submit as auto_submit
+
+        sel_file = self.tmp / "selectors.json"
+        base = {
+            "submit_url": "https://imphnen.dev/hackaton-anti-judol/submit",
+            "login_path_fragment": "/hackaton-anti-judol/masuk",
+            "selectors": {
+                "seed_domain_input": ["input[name='seed_domain']"],
+                "dossier_file_input": ["input[type='file'][accept*='pdf']"],
+            },
+        }
+        sel_file.write_text(json.dumps(base, indent=2), encoding="utf-8")
+
+        class _InspectDriver:
+            def inspect_form(self, url=None):
+                return {
+                    "url": "https://imphnen.dev/hackaton-anti-judol/submit",
+                    "suggested_selectors": {
+                        "seed_domain_input": ["input#live-domain", "input[name='seed_domain']"],
+                        "claims_file_input": ["input#live-claims"],
+                    },
+                }
+
+            def close(self):
+                pass
+
+        orig_make_driver = auto_submit.make_driver
+        auto_submit.make_driver = lambda *a, **kw: _InspectDriver()
+        try:
+            args = argparse.Namespace(
+                url=None, selectors=str(sel_file), profile_dir=None,
+                cdp_port=None, write_selectors=True,
+            )
+            rc = auto_submit.cmd_inspect(args)
+        finally:
+            auto_submit.make_driver = orig_make_driver
+
+        self.assertEqual(rc, 0)
+        saved = json.loads(sel_file.read_text(encoding="utf-8"))
+        self.assertEqual(saved["submit_url"], base["submit_url"])
+        self.assertNotIn("seed_domain_input", saved)
+        self.assertEqual(
+            saved["selectors"]["seed_domain_input"],
+            ["input#live-domain", "input[name='seed_domain']"],
+        )
+        self.assertEqual(saved["selectors"]["claims_file_input"], ["input#live-claims"])
+        self.assertEqual(
+            saved["selectors"]["dossier_file_input"],
+            ["input[type='file'][accept*='pdf']"],
+        )
 
 
 if __name__ == "__main__":

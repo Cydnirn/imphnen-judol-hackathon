@@ -51,7 +51,6 @@
     "submit_button": [
       "button[type='submit']",
       "form button[type='submit']",
-      "button:has-text('Submit')",
       "button[id='submit']",
       "button[name='submit']",
       "input[type='submit']"

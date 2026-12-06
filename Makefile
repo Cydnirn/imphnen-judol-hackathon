@@ -6,6 +6,8 @@
 #   make gates     G0-G7 for a real submission:  make gates SUB=SUB-000123 CL=CL-00441
 #   make secrets   G6 only
 #   make ledger    cooldown and cap status
+#   make inspect-portal  calibrate live imphnen.dev /submit form selectors (interactive)
+#   make submit    gated semi-auto submit: make submit SUB=submissions/SUB-000123 CL=CL-00441
 #   make clean     remove build outputs, never evidence
 
 SUB ?= submissions/_SAMPLE
@@ -13,7 +15,7 @@ CL  ?=
 NOW ?= 2026-12-05T15:02:00+07:00
 PY  ?= python3
 
-.PHONY: check dummy gates secrets ledger status clean help verify
+.PHONY: check dummy gates secrets ledger status inspect-portal submit clean help verify
 
 help:
 	@sed -n '2,11p' Makefile | sed 's/^# \{0,1\}//'
@@ -50,6 +52,12 @@ ledger:
 	@$(PY) scripts/quota_ledger.py --state state/quota.json status
 
 status: ledger
+
+inspect-portal:
+	@$(PY) scripts/auto_submit.py inspect --write-selectors
+
+submit:
+	@$(PY) scripts/auto_submit.py submit --submission $(SUB) $(if $(CL),--cluster $(CL),) --wait-cooldown
 
 verify: secrets dummy check
 	@echo

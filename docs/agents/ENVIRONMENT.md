@@ -202,6 +202,31 @@ elsewhere with `--state`; the default file is the team's real record:
 python3 scripts/quota_ledger.py --state /tmp/quota-test.json init --force
 ```
 
+### 4.7 Gated semi-auto submission (`scripts/auto_submit.py`, ADR-007)
+
+```bash
+# 1. One-time calibration after signing in to imphnen.dev/hackaton-anti-judol/masuk:
+python3 scripts/auto_submit.py inspect --write-selectors
+
+# 2. Dry-run preflight (G0-G7, WARN sign-off, quota check — no browser, no state mutation):
+python3 scripts/auto_submit.py submit --submission submissions/SUB-000123 --cluster CL-00441 --points 20 --dry-run
+
+# 3. Single submission (pre-fills browser, pauses for human review / Turnstile / Submit click):
+python3 scripts/auto_submit.py submit --submission submissions/SUB-000123 --cluster CL-00441 --points 20 --wait-cooldown
+
+# 4. Paced multi-submission queue (5-minute cooldown countdown between confirmed submits):
+python3 scripts/auto_submit.py queue --submissions submissions/SUB-000123 submissions/SUB-000124 --cluster CL-00441
+
+# 5. Evidence top-up (max 5 per submission; does not consume the 5-minute cooldown):
+python3 scripts/auto_submit.py update --submission submissions/SUB-000123 --portal-id SUB-000123
+```
+
+The persistent Chromium/Brave profile lives **outside the repository** at
+`~/.cache/hackathon303/browser-profile` (`SUBMIT_BROWSER_PROFILE` or `--profile-dir`
+overrides) so `gitleaks detect --no-git` (Gate G6) never scans browser cookies or
+caches. `auto_submit.py` never automates credentials, never bypasses Turnstile, and
+never clicks Submit without the human operator.
+
 ## 5. Gate commands, one by one
 
 The exact command and the pass condition for each gate. `run_gates.py` wraps them;
