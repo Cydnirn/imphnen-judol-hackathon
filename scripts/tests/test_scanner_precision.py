@@ -79,9 +79,17 @@ class TestGateEdges(unittest.TestCase):
                                  "title": "Slot Gacor Maxwin"})
         self.assertEqual(verdict(c), "noise")
 
-    def test_branded_host_lifts_a_single_hit_to_judol(self):
+    def test_a_branded_host_alone_does_not_make_a_judol_verdict(self):
+        # This used to assert "judol". The host shortcut let one word count twice
+        # (once in the title, once in the host), which made
+        # "TOTO Indonesia - Perusahaan Sanitari Jepang" on toto.co.id a reported
+        # judol domain. A branded host is now corroboration a human sees in the
+        # row, not a second signal.
         c = Candidate.from_dict({"domain": "hoki88.xyz", "title": "Hoki sekali"})
-        self.assertEqual(verdict(c), "judol")
+        self.assertEqual(verdict(c), "needs_review")
+        # Two independent words in the title still carry the verdict.
+        c2 = Candidate.from_dict({"domain": "hoki88.xyz", "title": "Hoki Slot 88"})
+        self.assertEqual(verdict(c2), "judol")
 
     def test_host_token_does_not_match_inside_a_normal_word(self):
         c = Candidate.from_dict({"domain": "smartphone.com", "title": "Review ponsel"})

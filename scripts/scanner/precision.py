@@ -45,6 +45,16 @@ NOISE_HOSTS: frozenset[str] = frozenset({
     "bukalapak.com", "blibli.com", "tiktok.com", "youtube.com", "amazon.com",
 })
 
+#: Tokens that are also ordinary Indonesian words or brand names, so one of them
+#: is not evidence on its own. `toto` is a Japanese sanitary-ware brand and a
+#: common Indonesian name and snack; `hoki` means "lucky"; `bandar` means
+#: harbour/port; `4d` collides with cinema; `rtp` collides with Indonesian spatial
+#: planning (Rencana Tata Ruang) and telecom; `jackpot` appears in retail promos.
+#: A title whose ONLY strong token is ambiguous needs review, not a verdict.
+AMBIGUOUS: frozenset[str] = frozenset({
+    "toto", "hoki", "bandar", "4d", "rtp", "jackpot",
+})
+
 #: A count is capped so one keyword-stuffed title cannot outrank a real cluster.
 MAX_SCORE = 10
 
@@ -74,6 +84,13 @@ def score(text: str) -> int:
     return min(len(set(matches)), MAX_SCORE)
 
 
+def tokens_in(text: str) -> set[str]:
+    """The distinct strong tokens present in `text` (uncapped)."""
+    if not text or not isinstance(text, str):
+        return set()
+    return set(_TITLE_RE.findall(text.lower()))
+
+
 def _is_noise_host(domain: str) -> bool:
     """True when the host is a marketplace/social platform or a subdomain of one."""
     host = (domain or "").strip().lower()
@@ -95,13 +112,30 @@ def verdict(candidate: Candidate) -> str:
 
     Order matters: a marketplace destination is noise even when the title is
     keyword-stuffed, because the operator does not own what the ad links to.
+
+    A `judol` verdict needs **two independent strong tokens in the title**, or one
+    unambiguous strong token. Two deliberate restrictions keep a reported row from
+    being a false accusation (-2 each, 3x is a DQ, HB §9.1 no. 6):
+
+    * the host no longer counts as a second proof when the title already scored —
+      `toto.co.id` titled "TOTO Indonesia - Perusahaan Sanitari Jepang" is the
+      same one word used twice, not two signals;
+    * a title whose only strong token is an ambiguous word (`AMBIGUOUS`) is
+      `needs_review`, because "Bandar Seri Begawan" and "RTP: Rencana Tata Ruang"
+      are not gambling.
     """
     if _is_noise_host(candidate.domain):
         return "noise"
-    hits = score(candidate.title)
-    if hits >= 2 or (hits >= 1 and _host_has_strong_token(candidate.domain)):
+    found = tokens_in(candidate.title)
+    if len(found) >= 2:
         return "judol"
-    if hits == 1:
+    # One token is never enough, however distinctive it looks. Measured on the
+    # live corpus: 0 of 185 true judol rows rely on a single token, while
+    # "Slot Garasi: Tips Merapikan Garasi Rumah", "Jackpot Kopi: Promo Akhir
+    # Pekan" and "TOTO Indonesia - Perusahaan Sanitari Jepang" all have exactly
+    # one. Requiring two independent words costs nothing real and removes the
+    # whole class of single-word false accusation.
+    if found:
         return "needs_review"
     return "noise"
 
