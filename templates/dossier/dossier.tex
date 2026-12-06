@@ -1,0 +1,663 @@
+% ==============================================================================
+% Hackathon 303 — Berantas Web Ilegal di Indo (IMPHNEN)
+% Production LaTeX Dossier Template
+%
+% Modeled faithfully on docs/contoh-submission.pdf and Handbook Lampiran D.
+% Compiles cleanly with standard /usr/bin/pdflatex (run 2 passes so LastPage
+% resolves without "??").
+%
+% PAGE-BREAK & EVIDENCE_PAGE CONTROL:
+% Every `evidence_page` in claims.json MUST match the physical 1-based page
+% number in the compiled PDF (Handbook §5.1, §9.1 no. 4). This template uses
+% explicit `\clearpage` boundaries between major evidence groups so each group
+% starts on a predictable physical page:
+%   Hal. 1 : Sampul (metadata, ringkasan, tabel klaim, pernyataan integritas)
+%   Hal. 2 : 1. Blok klaim terstruktur (claims.json)
+%   Hal. 3 : 2. Bukti situs aktif saat diperiksa & 3. Elemen judi daring
+%   Hal. 4 : 4. Klaster operator (domain, sinyal, SAN/NS/IP/APK, link alt)
+%   Hal. 5 : 5. Instrumen pembayaran (halaman deposit publik)
+%   Hal. 6 : 6. Jaringan iklan & pelacak, 7. Rantai pengalihan, 8. Klaim legal
+%   Hal. 7 : 9. Pemeriksaan lebih dalam (.env, .git, log, dsb.)
+%   Hal. 8 : 10. Laporan & tindakan, 11. Status efek saat submit, 12. Penutup
+% If a section grows onto a second page, re-check the physical page numbers of
+% all following sections and update BOTH the Page 1 table AND claims.json.
+% ==============================================================================
+
+\documentclass[10pt,a4paper]{article}
+
+% --- Encoding, fonts, micro-typography ----------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{upquote}
+\emergencystretch=1.5em
+
+% --- Page geometry ------------------------------------------------------------
+\usepackage[
+  a4paper,
+  top=2.0cm,
+  bottom=2.0cm,
+  left=2.0cm,
+  right=2.0cm,
+  headheight=14pt,
+  headsep=14pt,
+  footskip=22pt
+]{geometry}
+
+% --- Layout, colors, headers/footers ------------------------------------------
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage[hidelinks,colorlinks=true,urlcolor=blue!65!black,linkcolor=black]{hyperref}
+
+% --- Color palette ------------------------------------------------------------
+\definecolor{H303Ink}{HTML}{111111}
+\definecolor{H303Muted}{HTML}{666666}
+\definecolor{H303Rule}{HTML}{222222}
+\definecolor{H303BoxBg}{HTML}{F3F3F3}
+\definecolor{H303BoxBorder}{HTML}{A8A8A8}
+
+% ==============================================================================
+% CUSTOMIZATION MACROS — Edit these fields for each submission
+% ==============================================================================
+\newcommand{\SubmissionID}{SUB-000123}
+\newcommand{\TeamName}{Garuda Null}
+\newcommand{\TeamMembers}{3 anggota}
+\newcommand{\SeedDomain}{contoh-slot123.xyz}
+\newcommand{\CategoryLabel}{Judi daring}
+\newcommand{\FoundAt}{5 Desember 2026, 14:20 WIB}
+\newcommand{\SubmittedAt}{5 Desember 2026, 15:02 WIB}
+\newcommand{\SubmissionDate}{5 Desember 2026}
+\newcommand{\ClusterLabel}{CL-00441 (12 domain terverifikasi)}
+\newcommand{\DataClassification}{Publik (tidak ada data pribadi di luar nama pemilik rekening)}
+\newcommand{\ContactEmail}{ketua@example.com}
+
+% --- PDF metadata (never put API keys or secrets here) ------------------------
+\hypersetup{
+  pdftitle={Dossier Temuan — \SubmissionID\ (\SeedDomain)},
+  pdfauthor={Tim \TeamName},
+  pdfsubject={Hackathon 303 — Berantas Web Ilegal di Indo}
+}
+
+% --- Running header & footer --------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[L]{\footnotesize\color{H303Ink}\SubmissionID\ \textbar\ \SeedDomain}
+\fancyhead[R]{\footnotesize\color{H303Ink}Tim \TeamName}
+\fancyfoot[L]{\footnotesize\color{H303Muted}Hackathon 303 \textbar\ IMPHNEN \textbar\ IMPHNEN 2026}
+\fancyfoot[R]{\footnotesize\color{H303Muted}Halaman \thepage\ / \pageref{LastPage}}
+
+% --- Section heading helpers (bold heading + full-width bottom rule) ----------
+\newcommand{\dossiersection}[1]{%
+  \par\vspace{0.6\baselineskip}%
+  {\normalsize\bfseries\color{H303Ink}#1}\par
+  \vspace{-0.45\baselineskip}%
+  {\color{H303Rule}\rule{\linewidth}{0.5pt}}\par
+  \vspace{0.35\baselineskip}%
+}
+
+\newcommand{\coversection}[1]{%
+  \par\vspace{0.55\baselineskip}%
+  {\normalsize\bfseries\color{H303Ink}#1}\par
+  \vspace{-0.45\baselineskip}%
+  {\color{H303Rule}\rule{\linewidth}{0.5pt}}\par
+  \vspace{0.3\baselineskip}%
+}
+
+% --- Listings configuration for claims.json, shell output, and logs -----------
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  frame=none,
+  aboveskip=4pt,
+  belowskip=4pt,
+  xleftmargin=0pt,
+  literate={-}{-}1
+}
+
+% --- Reusable framed boxes ----------------------------------------------------
+\newtcolorbox{metabox}{
+  colback=H303BoxBg,
+  colframe=H303BoxBorder,
+  boxrule=0.5pt,
+  arc=0pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt,
+  before skip=8pt,
+  after skip=8pt
+}
+
+\newtcolorbox{closingbox}{
+  colback=H303BoxBg,
+  colframe=H303BoxBorder,
+  boxrule=0.5pt,
+  arc=0pt,
+  left=8pt,
+  right=8pt,
+  top=7pt,
+  bottom=7pt,
+  before skip=8pt,
+  after skip=6pt
+}
+
+% --- Reusable screenshot box macro --------------------------------------------
+% Usage: \screenshotbox{<path/to/image.png>}{<Caption>}{<URL | timestamp | note>}
+% - If <path> is empty OR the file does not exist, renders a clean bordered
+%   placeholder box matching docs/contoh-submission.pdf.
+% - If <path> exists, embeds the image at full box width (height-capped so it
+%   does not overflow the page) with caption and metadata directly below.
+\newcommand{\screenshotbox}[3]{%
+  \par\vspace{4pt}%
+  \begingroup
+  \if\relax\detokenize{#1}\relax
+    \begin{tcolorbox}[
+      colback=H303BoxBg,
+      colframe=H303BoxBorder,
+      boxrule=0.5pt,
+      arc=0pt,
+      left=10pt,
+      right=10pt,
+      top=18pt,
+      bottom=18pt,
+      halign=center,
+      before skip=4pt,
+      after skip=6pt
+    ]
+      {\normalsize\bfseries [ SCREENSHOT PLACEHOLDER ]}\par
+      \vspace{5pt}
+      {\small #2}\par
+      \vspace{2pt}
+      {\footnotesize\itshape\color{H303Ink} #3}
+    \end{tcolorbox}%
+  \else
+    \IfFileExists{#1}{%
+      \begin{tcolorbox}[
+        colback=H303BoxBg,
+        colframe=H303BoxBorder,
+        boxrule=0.5pt,
+        arc=0pt,
+        left=6pt,
+        right=6pt,
+        top=6pt,
+        bottom=6pt,
+        halign=center,
+        before skip=4pt,
+        after skip=6pt
+      ]
+        \includegraphics[width=\linewidth,height=8.2cm,keepaspectratio]{#1}\par
+        \vspace{4pt}
+        {\small #2}\par
+        \vspace{1pt}
+        {\footnotesize\itshape\color{H303Ink} #3}
+      \end{tcolorbox}%
+    }{%
+      \begin{tcolorbox}[
+        colback=H303BoxBg,
+        colframe=H303BoxBorder,
+        boxrule=0.5pt,
+        arc=0pt,
+        left=10pt,
+        right=10pt,
+        top=18pt,
+        bottom=18pt,
+        halign=center,
+        before skip=4pt,
+        after skip=6pt
+      ]
+        {\normalsize\bfseries [ SCREENSHOT PLACEHOLDER ]}\par
+        \vspace{5pt}
+        {\small #2}\par
+        \vspace{2pt}
+        {\footnotesize\itshape\color{H303Ink} #3}\par
+        \vspace{2pt}
+        {\scriptsize\ttfamily\color{H303Muted}(berkas tidak ditemukan: \detokenize{#1})}
+      \end{tcolorbox}%
+    }%
+  \fi
+  \endgroup
+  \par
+}
+
+% --- Compact table column helper ----------------------------------------------
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ==============================================================================
+% HALAMAN 1 — SAMPUL (COVER)
+% ==============================================================================
+\begin{center}
+  {\footnotesize\bfseries HACKATHON 303 \textbar\ BERANTAS WEB ILEGAL DI INDO}\par
+  \vspace{2pt}
+  {\footnotesize IMPHNEN \textbar\ didukung AMD dan Netra Runtime}\par
+  \vspace{10pt}
+  {\LARGE\bfseries Dossier Temuan}\par
+  \vspace{4pt}
+  {\large \SeedDomain}\par
+\end{center}
+
+\begin{metabox}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L{3.8cm} Y@{}}
+  \textbf{Submission ID}    & \SubmissionID \\
+  \textbf{Tim}              & \TeamName\ (\TeamMembers) \\
+  \textbf{Seed domain}      & \SeedDomain \\
+  \textbf{Kategori}         & \CategoryLabel \\
+  \textbf{Waktu temuan}     & \FoundAt \\
+  \textbf{Waktu submit}     & \SubmittedAt \\
+  \textbf{Klaster}          & \ClusterLabel \\
+  \textbf{Klasifikasi data} & \DataClassification \\
+\end{tabularx}
+\end{metabox}
+
+\coversection{Ringkasan}
+
+Situs \texttt{\SeedDomain} adalah portal judi daring berbahasa Indonesia yang menjalankan permainan slot, kasino, dan togel. Halaman utama memuat kata kunci promosi, tabel RTP harian, dan tombol Deposit/Withdraw. Halaman deposit menampilkan rekening bank, e-wallet, QRIS, dan virtual account yang menandakan payment gateway yang dipakai. Melalui hash favicon, ID pelacak Google Analytics/AdSense, dan SAN sertifikat, situs ini terhubung ke 11 domain lain yang diyakini dioperasikan entitas yang sama. Laporan abuse sudah dikirim ke registrar dan hosting pada 5 Desember 2026 pukul 16:02 WIB.
+
+\coversection{Klaim item dan poin}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}l Y r l@{}}
+  \toprule
+  \textbf{item\_code} & \textbf{Dasar klaim} & \textbf{Poin} & \textbf{Bukti} \\
+  \midrule
+  EVID\_BASIC   & Domain aktif + screenshot + ringkasan                      & 1 & Hal. 3 \\
+  LINK\_ALT     & Halaman link alternatif (7 mirror)                         & 2 & Hal. 4 \\
+  KLASTER\_SIG2 & Favicon + tracker + SAN cocok                              & 2 & Hal. 4 \\
+  KLASTER\_3    & 12 domain, 3 kelas sinyal independen                       & 3 & Hal. 4 \\
+  PAY\_BANK     & Rekening BCA a/n PT Sinar Kemenangan Digital               & 4 & Hal. 5 \\
+  PAY\_QRIS     & NMID QRIS terdaftar                                        & 4 & Hal. 5 \\
+  PAY\_VA       & Prefix VA 3901 (gateway teridentifikasi)                   & 4 & Hal. 5 \\
+  ADS\_NETWORK  & AdSense ca-pub-4192837561029384                            & 3 & Hal. 6 \\
+  ADS\_REDIRECT & Rantai iklan 3 hop terdokumentasi                          & 3 & Hal. 6 \\
+  DEEP\_ENV     & .env dapat dibaca (nama dan nilai dilampirkan)             & 3 & Hal. 7 \\
+  ACT\_TICKET   & Tiket abuse HS-2291-XYZ                                    & 3 & Hal. 8 \\
+  \midrule
+  \multicolumn{2}{r}{\textbf{Total klaim}}                                   & \textbf{32} & \\
+  \multicolumn{2}{r}{\textbf{Setelah cap 20 poin/klaster}}                   & \textbf{20} & \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+{\footnotesize\itshape Total di atas batas cap. Sesuai Handbook Bagian 6, skor yang berlaku adalah 20.}
+
+\coversection{Pernyataan integritas}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt, topsep=2pt, parsep=0pt]
+  \item Seluruh bukti diambil langsung dari situs apa adanya. Tidak ada temuan yang dipotong, diringkas tanpa jejak, atau disembunyikan.
+  \item Screenshot tidak diedit. Tidak ada elemen DOM yang dimodifikasi saat pengambilan gambar.
+  \item Data pribadi yang dicantumkan hanya nama pemilik rekening yang memang terpampang publik di halaman deposit.
+  \item DeepSeek Uncensored (Netra) digunakan untuk klasifikasi kategori, ekstraksi field pembayaran, dan penyusunan ringkasan. Semua klaim tetap diverifikasi manual terhadap respons HTTP mentah.
+\end{itemize}
+
+% ==============================================================================
+% HALAMAN 2 — 1. BLOK KLAIM TERSTRUKTUR (claims.json)
+% ==============================================================================
+\clearpage
+\dossiersection{1. Blok klaim terstruktur (\texttt{claims.json})}
+
+Blok berikut disalin persis dari \texttt{claims.json} yang dikirim bersama dossier. Pipeline panitia membandingkan setiap klaim dengan halaman bukti di dokumen ini dan dengan hasil pengambilan ulang oleh server panitia.
+
+\begin{lstlisting}
+{
+  "submission_id": "SUB-000123",
+  "team": "Garuda Null",
+  "seed_domain": "contoh-slot123.xyz",
+  "category_claim": "judol",
+  "found_at": "2026-12-05T14:20:00+07:00",
+  "claims": [
+    {"item_code": "EVID_BASIC",   "evidence_page": 3},
+    {"item_code": "LINK_ALT",     "evidence_page": 4},
+    {"item_code": "KLASTER_SIG2", "evidence_page": 4},
+    {"item_code": "KLASTER_3",    "evidence_page": 4},
+    {"item_code": "PAY_BANK",     "evidence_page": 5},
+    {"item_code": "PAY_QRIS",     "evidence_page": 5},
+    {"item_code": "PAY_VA",       "evidence_page": 5},
+    {"item_code": "ADS_NETWORK",  "evidence_page": 6},
+    {"item_code": "ADS_REDIRECT", "evidence_page": 6},
+    {"item_code": "DEEP_ENV",     "evidence_page": 7},
+    {"item_code": "ACT_TICKET",   "evidence_page": 8,
+     "ref_id": "HS-2291-XYZ"}
+  ],
+  "cluster_claim": [
+    "slot123-login.com", "slot123-rtp.net", "hoki123-slot.com",
+    "gacor88-slot.net", "slot123-apk.com"
+  ],
+  "tools_used": ["curl", "crt.sh", "urlscan.io", "Google Ad Library"],
+  "ai_used": ["deepseek/deepseek-v4.1-flash:uncensored via api.netra.sh"],
+  "contact": "ketua@example.com"
+}
+\end{lstlisting}
+
+{\footnotesize\itshape Catatan: pastikan setiap \texttt{evidence\_page} di atas cocok persis dengan nomor halaman fisik PDF hasil kompilasi, dan seluruh anggota \texttt{cluster\_claim} didukung bukti pada Bagian 4.}
+
+% ==============================================================================
+% HALAMAN 3 — 2. BUKTI SITUS AKTIF & 3. ELEMEN JUDI DARING
+% ==============================================================================
+\clearpage
+\dossiersection{2. Bukti situs aktif saat diperiksa}
+
+Pengambilan ulang dilakukan panitia secara mandiri; data berikut adalah hasil pengambilan tim pada waktu yang tercatat.
+
+\begin{lstlisting}
+$ curl -sSI https://contoh-slot123.xyz/
+HTTP/2 200
+date: Sat, 05 Dec 2026 07:22:41 GMT
+content-type: text/html; charset=utf-8
+server: cloudflare
+cf-ray: 8f3c21a4be0d2f11-SIN
+cache-control: public, max-age=14400
+vary: Accept-Encoding
+link: <https://contoh-slot123.xyz/>; rel=preload; as=document
+
+$ dig +short A contoh-slot123.xyz
+104.21.44.18
+172.67.152.203
+
+$ dig +short NS contoh-slot123.xyz
+dana.ns.cloudflare.com.
+west.ns.cloudflare.com.
+
+$ whois -h whois.nic.xyz contoh-slot123.xyz | grep -Ei 'registrar|created|updated'
+Registrar: Namecheap, Inc.
+Creation Date: 2024-08-11T09:14:22Z
+Updated Date: 2026-07-02T11:00:41Z
+\end{lstlisting}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L{3.5cm} Y@{}}
+  \toprule
+  IP publik       & 104.21.44.18, 172.67.152.203 \\
+  ASN             & AS13335 (Cloudflare, Inc.) \\
+  Registrar       & Namecheap, Inc. \textbar\ \texttt{abuse@namecheap.com} \\
+  Hosting asal    & Terdeteksi melalui origin leak: 103.28.14.77 (IDCloudHost) \\
+  Permalink arsip & \url{https://urlscan.io/result/8f3c21a4-be0d-2f11/} \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+\screenshotbox{}
+  {Screenshot 01 \textbar\ halaman utama, viewport 1440x900, seluruh halaman}
+  {URL: https://contoh-slot123.xyz/ \textbar\ diambil 5 Des 2026 14:21 WIB \textbar\ bar URL dan jam sistem terlihat pada gambar}
+
+\dossiersection{3. Elemen judi daring yang terverifikasi}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L{3.5cm} Y@{}}
+  \toprule
+  Kata kunci promosi & "Slot Gacor Hari Ini", "WD Cepat 1 Menit", "Bonus New Member 100\%" \\
+  Tabel RTP          & Halaman \texttt{/rtp} memuat RTP per provider (Pragmatic, PG Soft, Habanero) \\
+  Deposit/Withdraw   & Tombol "Deposit" dan "WD" pada header, mengarah ke \texttt{/deposit} \\
+  Pasaran togel      & Tersedia 8 pasaran, termasuk Singapore, Hongkong, Sydney \\
+  Minimal transaksi  & Rp10.000 (deposit), Rp50.000 (withdraw) \\
+  Jam operasional    & Live chat 24 jam (widget pihak ketiga) \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+% ==============================================================================
+% HALAMAN 4 — 4. KLASTER OPERATOR
+% ==============================================================================
+\clearpage
+\dossiersection{4. Klaster operator}
+
+Pengelompokan memakai tiga kelas sinyal independen: konten/pelacak, sertifikat, dan infrastruktur. Tidak ada klaster yang dibentuk dari satu sinyal tunggal.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}L{4.2cm} L{2.8cm} L{3.1cm} Y@{}}
+  \toprule
+  \textbf{Domain} & \textbf{Favicon mmh3} & \textbf{Tracker ID} & \textbf{Kelas sinyal} \\
+  \midrule
+  contoh-slot123.xyz & -1288473911 & G-7XK9QW2LMP & konten, sertifikat, infra \\
+  slot123-login.com  & -1288473911 & G-7XK9QW2LMP & konten, sertifikat \\
+  slot123-rtp.net    & -1288473911 & G-7XK9QW2LMP & konten, infra \\
+  hoki123-slot.com   & -1288473911 & G-7XK9QW2LMP & konten, sertifikat \\
+  gacor88-slot.net   & -1288473911 & G-7XK9QW2LMP & konten \\
+  slot123-apk.com    & -1288473911 & G-7XK9QW2LMP & konten, sertifikat \\
+  slot123-hoki.org   & -1288473911 & G-7XK9QW2LMP & konten, infra \\
+  hoki123-rtp.com    & -1288473911 & G-7XK9QW2LMP & konten \\
+  slot123-win.net    & -1288473911 & G-7XK9QW2LMP & konten, sertifikat \\
+  gacor88-login.com  & -1288473911 & G-7XK9QW2LMP & konten \\
+  hoki123-apk.net    & -1288473911 & G-7XK9QW2LMP & konten, infra \\
+  slot123-maxwin.com & -1288473911 & G-7XK9QW2LMP & konten, sertifikat \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+\vspace{6pt}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L{3.5cm} Y@{}}
+  \toprule
+  SAN sertifikat & \texttt{*.contoh-slot123.xyz}, \texttt{contoh-slot123.xyz}, \texttt{slot123-login.com}, \texttt{hoki123-slot.com}; diterbitkan 2026-09-14, masa berlaku 90 hari (crt.sh) \\
+  NS pair        & \texttt{dana.ns.cloudflare.com}, \texttt{west.ns.cloudflare.com} (dipakai bersama 7 domain) \\
+  Origin IP      & 103.28.14.77 (IDCloudHost) dipakai 5 domain dari klaster ini \\
+  APK            & \texttt{com.slot123.app}, sertifikat penandatangan SHA-256 \texttt{4a1f...c902} \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+\vspace{4pt}
+{\footnotesize\itshape Peringatan metodologis: NS pair dan IP dipakai sebagai sinyal kelas lemah, bukan bukti tunggal. Klaster ini tetap berdiri karena favicon, tracker, dan SAN saling menguatkan.}
+
+\screenshotbox{}
+  {Screenshot 02 \textbar\ halaman /link-alternatif}
+  {URL: https://contoh-slot123.xyz/link-alternatif \textbar\ diambil 5 Des 2026 14:24 WIB \textbar\ memuat 7 mirror aktif beserta domain APK}
+
+% ==============================================================================
+% HALAMAN 5 — 5. INSTRUMEN PEMBAYARAN (HALAMAN DEPOSIT PUBLIK)
+% ==============================================================================
+\clearpage
+\dossiersection{5. Instrumen pembayaran (halaman deposit publik)}
+
+Seluruh data di bawah terpampang terbuka pada halaman \texttt{/deposit}. Tidak diperlukan login.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L{1.9cm} L{4.2cm} L{5.4cm} Y@{}}
+  \toprule
+  \textbf{Metode} & \textbf{Detail terpampang} & \textbf{Atas nama} & \textbf{Catatan} \\
+  \midrule
+  Bank     & BCA 7390118842            & PT Sinar Kemenangan Digital & Rekening utama \\
+  Bank     & BRI 0021 01 004455 30 1   & PT Sinar Kemenangan Digital & Rekening cadangan \\
+  E-wallet & DANA 0812-8899-1122       & SLOT123                     & Nomor bisnis \\
+  E-wallet & OVO 0812-8899-1122        & SLOT123                     & Nomor sama \\
+  QRIS     & NMID ID2024339812001      & PT Sinar Kemenangan Digital & QR ditampilkan terbuka \\
+  VA       & 3901 0812 8899 1122       & PT Sinar Kemenangan Digital & Prefix 3901 \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+\screenshotbox{}
+  {Screenshot 03 \textbar\ halaman /deposit, seluruh daftar metode dan nomor rekening}
+  {URL: https://contoh-slot123.xyz/deposit \textbar\ diambil 5 Des 2026 14:31 WIB \textbar\ teks terbaca tanpa overlay}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L{3.5cm} Y@{}}
+  \toprule
+  Prefix VA 3901  & Konsisten dengan format virtual account BCA pada satu payment gateway aggregator Indonesia. Verifikasi lanjutan: digit checksum VA valid, nominal unik per transaksi. \\
+  Payment gateway & Diidentifikasi dari prefix VA dan pola respons halaman konfirmasi. Catatan: identifikasi ini klaim tim dan ditandai SEMI, bukan AUTO. \\
+  Minimal deposit & Rp10.000 \\
+  Mata uang       & IDR, tanpa konversi \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+\vspace{4pt}
+{\footnotesize\itshape Catatan privasi: nama pemilik rekening adalah data yang memang dipublikasikan situs pada halaman deposit publik, bukan data pribadi yang diambil dari sumber lain (Handbook Bagian 12).}
+
+% ==============================================================================
+% HALAMAN 6 — 6. JARINGAN IKLAN, 7. RANTAI PENGALIHAN, 8. KLAIM LEGAL
+% ==============================================================================
+\clearpage
+\dossiersection{6. Jaringan iklan dan pelacak}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L{3.5cm} Y@{}}
+  \toprule
+  Google Analytics   & \texttt{G-7XK9QW2LMP} (\texttt{gtag.js} dimuat dari \texttt{googletagmanager.com}) \\
+  Google Tag Manager & \texttt{GTM-5TQ8ZRD} \\
+  Google AdSense     & \texttt{ca-pub-4192837561029384} (slot iklan tampil di header dan bawah artikel) \\
+  Meta Pixel         & \texttt{112233445566778} \\
+  Affiliate          & Parameter \texttt{?ref=} dan \texttt{?clickid=} diteruskan ke halaman daftar \\
+  Atribut tautan     & Seluruh tautan keluar memakai \texttt{rel="sponsored nofollow"} \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+\dossiersection{7. Rantai pengalihan iklan (3 hop)}
+
+\begin{lstlisting}
+1) https://l.facebook.com/l.php?u=https%3A%2F%2Fgo.link%2Fabc&h=AT2...
+2) https://go.link/abc?clickid=7f31c8&utm_source=fb
+3) https://contoh-slot123.xyz/?clickid=7f31c8
+\end{lstlisting}
+
+{\footnotesize\itshape Hop 2 dan 3 menambahkan parameter \texttt{clickid} yang sama, menandakan atribusi kampanye berbayar. ID \texttt{7f31c8} muncul kembali pada halaman daftar.}
+
+\screenshotbox{}
+  {Screenshot 04 \textbar\ panel Network DevTools, rantai pengalihan dengan tiga hop}
+  {Diambil 5 Des 2026 14:40 WIB \textbar\ kolom Request URL dan Status terlihat}
+
+\dossiersection{8. Klaim legal yang tercantum}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L{3.5cm} Y@{}}
+  \toprule
+  Klaim lisensi   & "Berlisensi resmi PAGCOR" pada footer, tanpa nomor lisensi \\
+  Badge           & 18+, "Certified RNG" (tanpa lembaga penguji yang disebut) \\
+  Halaman ToS     & \texttt{/terms} memuat syarat umum, tanpa alamat entitas \\
+  Entitas         & "SLOT123 Group", tanpa nomor registrasi \\
+  Ketidaksesuaian & Klaim PAGCOR tidak menyebut nomor lisensi dan tidak dapat dicocokkan dengan daftar publik PAGCOR. Ditandai sebagai klaim, bukan pelanggaran. \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+% ==============================================================================
+% HALAMAN 7 — 9. PEMERIKSAAN LEBIH DALAM
+% ==============================================================================
+\clearpage
+\dossiersection{9. Pemeriksaan lebih dalam}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}L{4.9cm} L{1.7cm} Y@{}}
+  \toprule
+  \textbf{Target} & \textbf{Hasil} & \textbf{Keterangan} \\
+  \midrule
+  \texttt{/.env}                      & 200 OK & Berisi \texttt{APP\_ENV}, \texttt{DB\_HOST}, \texttt{DB\_DATABASE}; seluruh nama dan nilainya dilampirkan apa adanya. Nama database: \texttt{slot123\_prod}. \\
+  \texttt{/.git/config}               & 200 OK & Repositori terbuka; \texttt{core.repositoryformatversion} dan remote \texttt{git@gitlab.com:slot123/core.git} terbaca. \\
+  \texttt{/storage/logs/laravel.log}  & 200 OK & Cuplikan log terakhir 40 baris tersedia (lihat di bawah). \\
+  \texttt{/phpmyadmin/}               & 403    & Tidak terbuka, tidak diklaim. \\
+  \texttt{/sitemap.xml}               & 200 OK & Memuat 412 URL, termasuk halaman \texttt{/promosi} dan \texttt{/rtp}. \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+\vspace{4pt}
+
+\begin{lstlisting}
+[2026-12-05 06:58:12] production.ERROR: Bet placed user_id=88213
+  game=pgsoft_gates_of_olympus amount=20000 status=settled
+[2026-12-05 06:58:12] production.INFO: payout user_id=88213
+  amount=48750 balance=127400
+\end{lstlisting}
+
+\screenshotbox{}
+  {Screenshot 05 \textbar\ halaman /storage/logs/laravel.log di peramban}
+  {Diambil 5 Des 2026 14:52 WIB \textbar\ menunjukkan bet dan payout dengan nominal rupiah}
+
+{\footnotesize\itshape Semua nilai yang terbaca dilampirkan lengkap, termasuk nilai variabel lingkungan, karena panitia memverifikasi dari isi aslinya (Handbook Bagian 12).}
+
+% ==============================================================================
+% HALAMAN 8 — 10. LAPORAN & TINDAKAN, 11. STATUS EFEK, 12. CATATAN PENUTUP
+% ==============================================================================
+\clearpage
+\dossiersection{10. Laporan dan tindakan yang sudah dijalankan}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L{3.1cm} L{4.2cm} L{2.8cm} Y@{}}
+  \toprule
+  \textbf{Jalur} & \textbf{Tujuan} & \textbf{Ref ID} & \textbf{Status} \\
+  \midrule
+  Abuse hosting    & IDCloudHost abuse desk     & \texttt{HS-2291-XYZ} & Terkirim 5 Des 16:02 WIB \\
+  Abuse registrar  & Namecheap abuse            & \texttt{NC-77120}    & Terkirim 5 Des 16:10 WIB \\
+  Cloudflare abuse & Cloudflare complaint form  & \texttt{CF-3390}     & Terkirim 5 Des 16:15 WIB \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+\screenshotbox{}
+  {Screenshot 06 \textbar\ halaman konfirmasi tiket abuse hosting dengan nomor tiket}
+  {URL: https://www.hostinger.com/ticket/2291 \textbar\ diambil 5 Des 2026 16:03 WIB}
+
+\dossiersection{11. Status efek pada saat submit}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L{3.5cm} Y@{}}
+  \toprule
+  Safe Browsing & Belum ditandai pada saat submit. Tidak diklaim poin 5. \\
+  Indeks Google & Baseline: \texttt{site:\SeedDomain} mengembalikan 3 hasil pada 5 Des 14:30 WIB. Baseline dicatat agar penurunan indeks di fase audit dapat dihitung. \\
+  DNS           & Aktif, A record merespons. Belum NXDOMAIN. \\
+  Play Store    & Aplikasi \texttt{com.slot123.app} tersedia di Play Store, status aktif. Jalur komplain vendor tersedia. \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+\vspace{3pt}
+{\footnotesize\itshape Item poin 5 tidak diklaim pada submit karena belum ada perubahan status. Klaim akan diperbarui di fase audit bila tersedia bukti.}
+
+\dossiersection{12. Catatan penutup}
+
+Pekerjaan yang belum dilakukan, dan sengaja tidak diklaim: pengambilan isi database (tidak ada panel terbuka), pemeriksaan APK di luar package name, dan pembandingan visual halaman deposit antarwaktu. Bila panitia memerlukan, artefak mentah (respons HTTP, dump header, tangkapan layar resolusi penuh) tersedia sesuai permintaan.
+
+\begin{closingbox}
+\small
+\textbf{Pernyataan penutup.} Kami menyatakan seluruh bukti dalam dossier ini diambil langsung dari situs dan dilampirkan lengkap, tanpa ada temuan yang dipotong atau diubah. Bila item \texttt{DEEP\_WRITE} diklaim, perubahan yang dilakukan sudah dikembalikan seperti semula.
+
+\vspace{6pt}
+\TeamName\ \textbar\ \ContactEmail\ \textbar\ \SubmissionDate
+\end{closingbox}
+
+\end{document}

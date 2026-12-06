@@ -1,0 +1,18 @@
+# Real environment files — never tracked. The template is.
+.env
+.env.*
+!.env.example
+
+# Quota ledger state: submission ids and timestamps, cheap to rebuild, noisy to commit.
+state/
+
+# Raw evidence holds third-party page bytes and captured personal data. It stays on
+# disk through the audit window (HB §8 no. 8) and is never pushed.
+submissions/*/evidence/
+submissions/*/dossier.pdf
+submissions/*/dossier.page-map.json
+submissions/*/reports/
+
+# Python
+__pycache__/
+*.pyc
