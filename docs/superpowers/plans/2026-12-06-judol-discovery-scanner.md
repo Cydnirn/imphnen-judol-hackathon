@@ -4,6 +4,13 @@
 > (recommended) or superpowers:executing-plans to implement this plan task-by-task.
 > Steps use checkbox (`- [ ]`) syntax for tracking.
 
+## Implementation Status
+
+- **Status:** **Implemented on `main`** (commits `9801c75..b85cb12`, plus `docs/agents/SCANNER.md` and `docs/agents/SEEDS-live.csv`).
+- **Artifacts & measured runs:** `docs/agents/SEEDS-live.csv` (`# snapshot: 2026-12-06T10:11:00+07:00`, 200 `judol`-verdict urlscan rows) and `docs/agents/SCANNER.md` (measured 2026-12-06 urlscan `100%` precision on `slot`/`togel`/`zeus` with 74 free-host domains; Meta Ad Library `0%`, 14 cards; robots/403 checks for Instagram, X, and TikTok).
+- **Suite status (`895fc9c`):** The repository `unittest` suite has grown from 232 tests at plan authoring to **471 tests**. On a host without `$BROWSE_BIN` / `~/.local/bin/browse`, `gitleaks`, and Playwright Chromium, the 8 core schema/scanner unit-test files pass (`88` tests, `2` skipped), `test_scanner_adlibrary.py` passes `29/34` tests with `5` `TestBrowseClient` errors (`BrowseError: browse not found`), `make dummy` passes, and full `make verify` requires `gitleaks` + Chromium.
+- **Role alongside `docs/superpowers/plans/2026-12-06-searxng-crawler-todo.md`:** The scanner (`scripts/scanner/run_scan.py`) harvests passive discovery leads into `state/link.csv` and exports `docs/agents/SEEDS-live.csv`; those CSV outputs feed the crawler pipeline via `scripts/crawler/run_pipeline.py --input`, complementing the pending SearXNG brand-discovery and passive-techstack tasks in `2026-12-06-searxng-crawler-todo.md`.
+
 **Goal:** Build a passive, high-throughput discovery scanner that harvests Indonesian
 judol (online-gambling) candidate domains from public sources into `state/link.csv`,
 so a separate investigation agent can promote the best rows into
@@ -17,8 +24,9 @@ touches a target beyond the source API; the only browser use is reading Ad Libra
 search result pages the user's own session can already see.
 
 **Tech Stack:** Python 3.14 stdlib only (`urllib`, `json`, `csv`, `argparse`,
-`dataclasses`, `unittest`). No new dependencies — the repo has no `pytest` and its 232
-tests run under `unittest`, so the plan stays dependency-free.
+`dataclasses`, `unittest`). No new dependencies — the repo has no `pytest` and its tests
+(232 at plan authoring; 471 across `scripts/tests/` as of `895fc9c`) run under `unittest`,
+so the plan stays dependency-free.
 
 **Spec:** `docs/superpowers/plans/2026-12-06-judol-scanner-design.md` (the decisions
 recorded in this plan; Q1–Q9 answers from the human owner on 2026-12-06).
@@ -41,7 +49,10 @@ recorded in this plan; Q1–Q9 answers from the human owner on 2026-12-06).
 - **Every row carries provenance.** A row without `source`, `source_query`, and
   `first_seen` is rejected at write time.
 - **Tests are `unittest`, run with** `python3 -m unittest discover -s scripts/tests -p 'test_*.py'`
-  — 232 tests currently pass and must still pass.
+  — 232 tests passed when this plan was written; the suite has since grown to 471 tests
+  (on hosts without the local `browse` binary, 5 `TestBrowseClient` tests in
+  `test_scanner_adlibrary.py` error with `BrowseError: browse not found`; full `make verify`
+  also requires `gitleaks` and Playwright Chromium).
 - **AI usage goes through `scripts/netra_client.py`** and logs to `evidence/ai_calls.jsonl`
   (HB §4.2, Gate G3). The scanner may classify but never decides a claim (HB §9.2 no. 14).
 
@@ -97,7 +108,7 @@ Inputs and conditions this plan's tests must pin, most likely to bite first:
 - Produces: `MULTI_SUFFIX` gains 10 entries; `extract_etld1()` unchanged signature.
 - Consumes: nothing.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test** (`scripts/tests/test_schema_freehost.py`, `9801c75`)
 
 ```python
 import unittest
@@ -128,29 +139,29 @@ class TestFreeHostGrouping(unittest.TestCase):
             self.assertIn(suffix, MULTI_SUFFIX)
 ```
 
-- [ ] **Step 2: Run it and confirm it fails**
+- [x] **Step 2: Run it and confirm it fails** (`9801c75`)
 
 Run: `python3 -m unittest scripts.tests.test_schema_freehost -v`
 Expected: FAIL — `pages.dev` returned instead of `akun-login.pages.dev`.
 
-- [ ] **Step 3: Extend `MULTI_SUFFIX`**
+- [x] **Step 3: Extend `MULTI_SUFFIX`** (`scripts/crawler/schema.py` in `9801c75`; `scripts/validate_submission.py` + `scripts/tests/test_suffix_lists_agree.py` synced in `b85cb12`)
 
 Add the ten registry suffixes to the existing frozenset in `scripts/crawler/schema.py`,
 keeping the current alphabetical grouping. Update the module docstring line that says
 "Not the full Public Suffix List" to name the free-host class explicitly, because a
 future maintainer will otherwise re-delete them as "not Indonesian".
 
-- [ ] **Step 4: Run it and confirm it passes**
+- [x] **Step 4: Run it and confirm it passes** (`test_schema_freehost.py` and `test_suffix_lists_agree.py` pass)
 
 Run: `python3 -m unittest scripts.tests.test_schema_freehost -v`
 Expected: PASS (5 tests).
 
-- [ ] **Step 5: Confirm the existing suite still passes**
+- [x] **Step 5: Confirm the existing suite still passes** (`9801c75`, `b85cb12`)
 
 Run: `python3 -m unittest discover -s scripts/tests -p 'test_*.py'`
 Expected: `OK` with ≥237 tests (232 existing + 5 new).
 
-- [ ] **Step 6: Write ADR-006**
+- [x] **Step 6: Write ADR-006** (`docs/agents/adr/006-free-host-suffixes.md`, `9801c75`)
 
 One page from `docs/agents/adr/000-template.md`: context (measured collision on
 `pages.dev`/`blogspot.com`), options (vendor a full PSL / hardcode the registries /
@@ -158,7 +169,7 @@ do nothing), decision (hardcode the ten, with the reason a full PSL is a depende
 repo has so far avoided), consequences (`seed_harvester` and `dataset_compiler` now emit
 per-site eTLD+1), rollback (revert the frozenset; no schema change).
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit** (`9801c75`; G2 validator suffix sync in `b85cb12`)
 
 ```bash
 git add scripts/crawler/schema.py scripts/tests/test_schema_freehost.py \
@@ -188,7 +199,7 @@ git commit -m "fix(schema): treat free-host registries as suffixes (ADR-006)"
   - `now_wib() -> str` returning ISO 8601 with `+07:00`
 - Consumes: `crawler.schema.normalize_domain`, `extract_etld1`, `now_iso`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test** (`scripts/tests/test_scanner_model.py`, `4aa501a`)
 
 ```python
 def test_to_row_matches_columns(self):
@@ -221,15 +232,15 @@ def test_now_wib_has_offset(self):
     self.assertTrue(now_wib().endswith("+07:00"))
 ```
 
-- [ ] **Step 2: Run it and confirm it fails** — `ImportError: scripts.scanner.model`.
+- [x] **Step 2: Run it and confirm it fails** — `ImportError: scripts.scanner.model` (`4aa501a`).
 
-- [ ] **Step 3: Implement `model.py`** — the dataclass, `CSV_COLUMNS`, `from_dict`
+- [x] **Step 3: Implement `model.py`** — the dataclass, `CSV_COLUMNS`, `from_dict`
   coercing numeric strings to `int|None`, `to_row`, `now_wib` delegating to
-  `crawler.schema.now_iso`.
+  `crawler.schema.now_iso` (`scripts/scanner/__init__.py`, `scripts/scanner/model.py`, `4aa501a`).
 
-- [ ] **Step 4: Run it and confirm it passes** — 4 tests PASS.
+- [x] **Step 4: Run it and confirm it passes** — 4 tests PASS (`test_scanner_model.py` expanded to 8 passing tests in `4aa501a`).
 
-- [ ] **Step 5: Commit** — `feat(scanner): candidate model and CSV contract`.
+- [x] **Step 5: Commit** — `feat(scanner): candidate model and CSV contract` (`4aa501a`).
 
 ---
 
@@ -253,7 +264,7 @@ with **no pagination cursor** (`has_more: false`, `next` absent), so paging is b
 keyword, not by offset. Each result carries `page.{domain,url,title,ip,asnname,server,
 tlsIssuer,tlsValidDays,domainAgeDays}` plus `task.time`, `screenshot`, `result`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test** (`scripts/tests/test_scanner_urlscan.py`, `add80f5`)
 
 ```python
 def test_build_search_url_encodes_the_title_operator(self):
@@ -295,19 +306,19 @@ def test_search_retries_429_then_raises_after_limit(self):
     self.assertEqual(len(calls), 3)
 ```
 
-- [ ] **Step 2: Run it and confirm it fails.**
+- [x] **Step 2: Run it and confirm it fails.** (`add80f5`)
 
-- [ ] **Step 3: Implement `urlscan.py`** — `SourceError` exception; `search` retries
+- [x] **Step 3: Implement `urlscan.py`** — `SourceError` exception; `search` retries
   429/5xx up to `retries` with `backoff * 2**n` sleep; a keyword that exhausts retries
-  raises so the runner records it as skipped (never a silent empty success).
+  raises so the runner records it as skipped (never a silent empty success) (`scripts/scanner/sources/__init__.py`, `scripts/scanner/sources/urlscan.py`, `add80f5`).
 
-- [ ] **Step 4: Run it and confirm it passes.**
+- [x] **Step 4: Run it and confirm it passes.** (`test_scanner_urlscan.py`, `add80f5`)
 
-- [ ] **Step 5: Live smoke test** (one keyword, recorded in the report):
+- [x] **Step 5: Live smoke test** (one keyword, recorded in the report):
   `python3 -c "from scanner.sources.urlscan import search; r=search('zeus', size=10); print(len(r), r[0].domain)"`
-  Expected: `10 <some>.online|.site|.com` — proves the parser against the real API.
+  Expected: `10 <some>.online|.site|.com` — proves the parser against the real API (verified on live urlscan runs recorded in `docs/agents/SCANNER.md` & `docs/agents/SEEDS-live.csv`).
 
-- [ ] **Step 6: Commit.**
+- [x] **Step 6: Commit.** (`add80f5`)
 
 ---
 
@@ -335,7 +346,7 @@ marketplace/social or the title holds no strong token; `needs_review` when the t
 one weak match only; `judol` at score ≥2 or (score ≥1 and the host contains a strong
 token).
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test** (`scripts/tests/test_scanner_precision.py`, `d0cefb0`; tightened in `494aa6e`, `b7e2571` with `scripts/tests/test_precision_false_positives.py`)
 
 ```python
 @pytest_cases = [
@@ -359,9 +370,9 @@ def test_classify_sets_both_fields(self):
     self.assertGreaterEqual(c.judol_score, 1)
 ```
 
-- [ ] **Step 2–4:** fail, implement, pass.
+- [x] **Step 2–4:** fail, implement, pass (`scripts/scanner/precision.py` in `d0cefb0`; single-token false-positive fix in `494aa6e`, invariant test update in `b7e2571`).
 
-- [ ] **Step 5: Commit.**
+- [x] **Step 5: Commit.** (`d0cefb0`, `494aa6e`, `b7e2571`)
 
 ---
 
@@ -380,7 +391,7 @@ def test_classify_sets_both_fields(self):
     `state/scanner/progress.json`
 - Consumes: `model.CSV_COLUMNS`, `Candidate`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test** (`scripts/tests/test_scanner_ledger.py`, `fd77091`)
 
 ```python
 def test_append_dedupes_on_etld1(self):
@@ -408,9 +419,9 @@ def test_two_free_hosts_both_persist(self):
     self.assertEqual(lead.append(rows), 2)
 ```
 
-- [ ] **Step 2–4:** fail, implement, pass.
+- [x] **Step 2–4:** fail, implement, pass (`scripts/scanner/ledger.py`, `fd77091`).
 
-- [ ] **Step 5: Commit.**
+- [x] **Step 5: Commit.** (`fd77091`)
 
 ---
 
@@ -434,7 +445,7 @@ Measured behaviour to encode: the card count stabilises rather than growing
 indefinitely; a card is identified by `Library ID: <digits>`; the landing URL is inside
 `a[href*="l.facebook.com/l.php"]` with the real target in the `u=` query parameter.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test** (`scripts/tests/test_scanner_adlibrary.py`, `7812118`)
 
 ```python
 def test_parse_extracts_landing_host_from_facebook_wrapper(self):
@@ -462,13 +473,13 @@ def test_scroll_respects_max_rounds(self):
     self.assertEqual(scroll_until_stable(lambda: 5, max_rounds=3, stable_rounds=5), 3)
 ```
 
-- [ ] **Step 2–4:** fail, implement, pass.
+- [x] **Step 2–4:** fail, implement, pass (`scripts/scanner/sources/_browse_client.py` in `36dea24`, `scripts/scanner/sources/adlibrary.py` in `60d8730` + `7812118`; 29/34 tests in `test_scanner_adlibrary.py` pass without a local `browse` binary, while 5 `TestBrowseClient` tests require `$BROWSE_BIN` / `~/.local/bin/browse`).
 
-- [ ] **Step 5: Live smoke test through the real browser** (one keyword, 2 rounds):
+- [x] **Step 5: Live smoke test through the real browser** (one keyword, 2 rounds):
   confirm ≥1 card parses and the tab group is created, then close the tabs.
-  Expected: printed domain count ≥1, `browse status --json` reports 0 tabs afterwards.
+  Expected: printed domain count ≥1, `browse status --json` reports 0 tabs afterwards (measured 14 cards on Meta Ad Library `"slot gacor"` `country=ID`, `0%` judol precision, documented in `docs/agents/SCANNER.md`; tab leak & scroll stability fixed in `7812118`).
 
-- [ ] **Step 6: Commit.**
+- [x] **Step 6: Commit.** (`36dea24`, `60d8730`, `7812118`)
 
 ---
 
@@ -488,21 +499,21 @@ def test_scroll_respects_max_rounds(self):
 Exit codes: `0` success, `2` setup error, `3` one or more keywords skipped after retries
 (still success for the rows written — the reason is printed and recorded).
 
-- [ ] **Step 1: Write the failing test** — a `--dry-run` over a fake source returns 0
+- [x] **Step 1: Write the failing test** — a `--dry-run` over a fake source returns 0
   and writes nothing; a run with one skipped keyword returns 3 but still writes rows
-  from the keywords that succeeded; `--limit 5` caps written rows at 5.
+  from the keywords that succeeded; `--limit 5` caps written rows at 5 (`scripts/tests/test_scanner_run.py`, `622e2cc`).
 
-- [ ] **Step 2–4:** fail, implement, pass.
+- [x] **Step 2–4:** fail, implement, pass (`scripts/scanner/run_scan.py`, `622e2cc`).
 
-- [ ] **Step 5: Real end-to-end run, 4 keywords, urlscan only**
+- [x] **Step 5: Real end-to-end run, 4 keywords, urlscan only**
   `python3 scripts/scanner/run_scan.py --source urlscan --keyword slot --keyword togel --keyword zeus --keyword maxwin --limit 200`
   Expected: `state/link.csv` exists, header + ≥100 rows, `state/scanner/progress.json`
-  lists 4 completed keywords, exit 0.
+  lists 4 completed keywords, exit 0 (initial 185-row run in `622e2cc`; re-scan of 271 rows / 210 `judol` / 61 `needs_review` in `494aa6e`).
 
-- [ ] **Step 6: Verify the output shape by hand** — print the first 5 rows, confirm
-  `precision_verdict` is `judol` for them and `domain_age_days` is populated.
+- [x] **Step 6: Verify the output shape by hand** — print the first 5 rows, confirm
+  `precision_verdict` is `judol` for them and `domain_age_days` is populated (`docs/agents/SEEDS-live.csv`, `494aa6e`).
 
-- [ ] **Step 7: Commit.**
+- [x] **Step 7: Commit.** (`622e2cc`)
 
 ---
 
@@ -515,15 +526,16 @@ Exit codes: `0` success, `2` setup error, `3` one or more keywords skipped after
 **Interfaces:**
 - Consumes: the completed `state/link.csv`.
 
-- [ ] **Step 1:** Add `export-snapshot` behaviour if Task 7 did not: writes
+- [x] **Step 1:** Add `export-snapshot` behaviour if Task 7 did not: writes
   `judol`-verdict rows only, sorted by `judol_score` desc then `first_seen` desc, capped
-  at 200 rows, stamped with a `# snapshot: <ISO date>` header row.
-- [ ] **Step 2:** Write `docs/agents/SCANNER.md` — what each source is, the measured
+  at 200 rows, stamped with a `# snapshot: <ISO date>` header row (`scripts/scanner/run_scan.py`, `docs/agents/SEEDS-live.csv` `# snapshot: 2026-12-06T10:11:00+07:00`, `622e2cc` + `494aa6e`).
+- [x] **Step 2:** Write `docs/agents/SCANNER.md` — what each source is, the measured
   precision, why Instagram/X/TikTok are out (robots + login wall, measured 2026-12-06),
-  and the promotion rule (scanner never writes `submissions/`).
+  and the promotion rule (scanner never writes `submissions/`) (`docs/agents/SCANNER.md`, `622e2cc`).
 - [ ] **Step 3:** Run the full suite and `make verify`.
   Expected: `OK`, and `make verify` prints "environment green".
-- [ ] **Step 4:** Commit.
+  *(Host-qualified status on `895fc9c`: the 8 core schema/scanner unit-test files pass — `88` tests, `2` skipped — and `test_scanner_adlibrary.py` passes `29/34` tests with `5` `TestBrowseClient` errors because `$BROWSE_BIN` / `~/.local/bin/browse` is not installed on this host; `make dummy` passes, while full `make verify` requires `gitleaks` and Playwright Chromium on the host.)*
+- [x] **Step 4:** Commit (`622e2cc`; `state/` already ignored in `.gitignore` since `c23bf11`).
 
 ---
 
