@@ -133,6 +133,13 @@ MULTI_SUFFIX = {
     "co.id", "ac.id", "or.id", "web.id", "sch.id", "go.id", "mil.id", "net.id",
     "biz.id", "my.id", "ponpes.id", "desa.id", "co.uk", "org.uk", "com.au",
     "co.jp", "com.sg", "com.my", "co.in", "com.br", "com.tr", "co.za",
+    # Free-host registries (ADR-006). These must stay identical to
+    # `scripts/crawler/schema.py`: this file dedupes `cluster_claim` for G2, and
+    # two different opinions about what a registrable domain is would let a
+    # cluster of *.pages.dev sites collapse into one "pages.dev" entry here while
+    # the scanner counted them separately.
+    "pages.dev", "blogspot.com", "vercel.app", "netlify.app", "github.io",
+    "weebly.com", "web.app", "firebaseapp.com", "r2.dev", "workers.dev",
 }
 
 results: list[dict] = []
