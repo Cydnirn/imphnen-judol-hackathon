@@ -34,6 +34,7 @@ Python 3 standard library only.
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 import urllib.parse
@@ -231,23 +232,25 @@ def _title_from(card: dict[str, Any]) -> str:
     """The ad copy as a pseudo-title, trimmed to the precision gate's useful part.
 
     The card body starts with the Library ID and the "Started running on" line;
-    the creative copy follows. Keeping the body (not a guessed headline) means the
-    gate scores what Meta actually shows, and a human reviewer sees the same words.
+    the creative copy follows. Both of those bookkeeping lines are stripped from
+    the *text* rather than only from the line list, because the extraction script
+    returns a flattened `text` where they run together with the copy on one line —
+    leaving them in would feed the precision gate a fake "Library ID" match and
+    would show a reviewer bookkeeping instead of the ad.
     """
     text = str(card.get("text") or "")
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    # Strip the measured prefixes wherever they sit, then any leftover platform
+    # badges, then collapse the whitespace the removal leaves behind.
+    cleaned = re.sub(r"(?:Active\s+)?Library ID:\s*\d+", "", text)
+    cleaned = re.sub(r"Started running on\s+[A-Za-z]+\.?\s+\d{1,2},?\s+\d{4}", "", cleaned)
+    cleaned = re.sub(r"\b(Active|Sponsored)\b", " ", cleaned)
+    lines = [line.strip() for line in cleaned.splitlines() if line.strip()]
     keep: list[str] = []
     for line in lines:
-        if line.startswith("Library ID:"):
-            continue
-        if line.startswith("Started running on"):
-            continue
-        if line in {"Active", "Sponsored"}:
-            continue
         keep.append(line)
         if len(" | ".join(keep)) > 200:
             break
-    title = " | ".join(keep) or text
+    title = " | ".join(keep) or cleaned.strip()
     return title[:300]
 
 
@@ -272,19 +275,27 @@ def scroll_until_stable(
     best = -1
     stable = 0
     for done in range(rounds):
-        count = 0
         try:
-            value = page_eval()
-            count = int(value)
+            count = int(page_eval())
+        except StopIteration:
+            # The caller's stream of readings ran out: the list is exhausted, so
+            # stop and report the rounds actually performed rather than claiming
+            # one more.
+            return done
         except (TypeError, ValueError):
             count = 0
+        except Exception:
+            # A navigation or a torn-down context mid-scroll is not fatal: this
+            # round yielded nothing new. Treat it as no growth so the stability
+            # counter can end the scroll cleanly instead of aborting the keyword.
+            count = best if best > 0 else 0
         if count > best:
             best = count
             stable = 0
         else:
             stable += 1
-            if stable >= stable_needed:
-                return done + 1
+        if stable >= stable_needed:
+            return done + 1
         if pause_s and done + 1 < rounds:
             sleep(float(pause_s))
     return rounds
@@ -340,18 +351,27 @@ class AdLibrarySource:
         return False
 
     def close(self) -> None:
-        """Close this client's tabs (only its own) and reap the MCP process."""
+        """Close this client's tabs (only its own) and reap the MCP process.
+
+        Both an owned `BrowseTabs` and an injected one are closed. The injected
+        fake in the tests is the same code path as a real adapter handed a
+        pre-built tab owner, and skipping it there meant a tab could be left open
+        in the user's browser — the defect the close tests pin.
+        """
         owned = self._owned
+        injected = self._injected
         self._owned = None
         self._tab = None
-        if owned is None:
+        target = owned if owned is not None else injected
+        if target is None:
             return
         try:
-            owned.close_all()
+            target.close_all()
         except Exception:  # pragma: no cover - cleanup must not raise
             pass
         finally:
-            owned.session.close()
+            if owned is not None:
+                owned.session.close()
 
     # -- search -----------------------------------------------------------
     def relay_ready(self) -> bool:
