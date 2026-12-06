@@ -19,6 +19,7 @@
 | `markitdown` | present | reading handbook/dossier PDFs as text | convenience only, never a gate |
 | `gitleaks` | present | Gate G6 secret scan | `run_gates.py` turns its absence into a WARN, not a PASS |
 | `node` | present (mise) | only if a helper needs it | not required by any gate |
+| `docker` / `podman` | present | optional local SearXNG container (`localhost:8888`) | only needed for local Stage-1 SearXNG brand discovery (`CRAWLER.md`) |
 
 Playwright's bundled Chromium is the default for `build_dossier.py`:
 
@@ -45,9 +46,15 @@ docs/                       ← read-only reference; never edited by an agent
   agents/
     WORKLOAD.md                the task board
     CONTRACTS.md               claims schema, catalogue, scoring, PDF + Netra contracts
+    CRAWLER.md                 SearXNG seed discovery, brand patterns & passive techstack pipeline
     ENVIRONMENT.md             this file
     adr/000-template.md        one-page decision record
+    adr/008-searxng-brand-crawler-and-techstack.md  SearXNG + pattern learning + techstack ADR (proposed)
+  superpowers/plans/
+    2026-12-06-searxng-crawler-todo.md  collaborative crawler implementation TODOs
 scripts/                     ← mechanical gates; behaviour changes need an ADR
+  crawler/                   4-stage passive OSINT pipeline (`run_pipeline.py`)
+  submission_helper.py       submission scaffolding, manifest, LaTeX compile, preflight
   capture_evidence.py          headers, DNS, WHOIS, raw HTML, timestamped screenshot
   netra_client.py              30 RPM-ceiling Netra client + usage log
   quota_ledger.py              cooldown, update quota, 60/4/20 caps
@@ -81,6 +88,7 @@ TEAM_CONTACT_EMAIL=
 NETRA_API_KEY=...            # from the imphnen dashboard, issued to the team lead
 TEAM_NAME=...
 TEAM_CONTACT_EMAIL=...
+SEARXNG_URL=http://localhost:8888  # optional (planned ADR-008): local or remote SearXNG JSON endpoint (CRAWLER.md)
 ```
 
 `.gitignore` must contain at least (this is the tracked file, verbatim):

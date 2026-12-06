@@ -501,3 +501,13 @@ member has its own evidence page, or the cluster is smaller.
 | A `ref_id` typed from memory instead of copied from the confirmation page | [DQ] if fabricated (§9.1 no. 5) |
 | Reporting dead/parked/non-gambling domains in bulk to raise volume | −2 per finding, 3× → [DQ] (§9.1 no. 6) |
 | Letting the model write the category conclusion | [KOREKSI] (§9.2 no. 10, 14) |
+
+---
+
+## 11. Compiled crawl dataset contract (`osint_crawl_dataset.csv`)
+
+Stage 4 (`scripts/crawler/dataset_compiler.py`) emits one row per registrable domain (`etld1`) in `state/osint_crawl_dataset.csv` and a cluster-readiness summary in `state/osint_crawl_summary.json` (see `docs/agents/CRAWLER.md` and `ADR-008`). Currently on `main`, `dataset_compiler.COLUMNS` emits the base 23 columns (`domain` through `evidence_dir`); the SearXNG provenance and 5 `tech_*` columns below are **proposed under `ADR-008`** (`docs/superpowers/plans/2026-12-06-searxng-crawler-todo.md`):
+
+- **Seed provenance:** `seed_source` distinguishes manual lists, `crt.sh`, Netra expansion, and *(planned, ADR-008)* `searxng` (brand-to-domain queries from `datasets/judol_sites_unique.txt`). SearXNG hits are Stage-1 hypotheses only and never satisfy Gate G1 on their own (§9.1 no. 2).
+- **Passive techstack columns *(planned, ADR-008)*:** Alongside `server_header`, the compiled dataset will include `tech_webserver` (scalar), `tech_cdn_waf`, `tech_language`, `tech_framework`, and `tech_cms` (`;`-delimited lists). Values are extracted offline from already-captured passive `GET`/`HEAD` headers and raw HTML—never via active probing (`AGENTS.md §2 no. 7`)—and are left empty when absent.
+- **Cluster validity:** Techstack columns aid triage (`REC-03`), but a cluster still requires **≥2 independent signal classes** (`ADR-003`).

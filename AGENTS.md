@@ -283,10 +283,16 @@ docs/
   agents/
     WORKLOAD.md               ← the task board: IDs, refs, owners, dependencies
     CONTRACTS.md              ← claims schema, Lampiran A catalogue, scoring, PDF and Netra contracts
+    CRAWLER.md                ← SearXNG seed discovery, brand patterns & passive techstack pipeline
     ENVIRONMENT.md            ← toolchain, layout, secrets, G0–G7 commands
     adr/
       000-template.md         ← one-page decision record template
+      008-searxng-brand-crawler-and-techstack.md
+  superpowers/plans/
+    2026-12-06-searxng-crawler-todo.md  ← crawler implementation TODO checklist for team
 scripts/
+  crawler/                    ← 4-stage passive OSINT crawler (`run_pipeline.py`)
+  submission_helper.py        ← submission scaffolding, manifest, LaTeX compile, preflight
   capture_evidence.py         ← headers, DNS, WHOIS, raw HTML, timestamped screenshot
   netra_client.py             ← 30 RPM-ceiling Netra client, usage log
   quota_ledger.py             ← cooldown, update quota, 60/4/20 caps
