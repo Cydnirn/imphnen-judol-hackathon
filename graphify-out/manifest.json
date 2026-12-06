@@ -1,0 +1,130 @@
+{
+  "docs/contoh-claims.json": {
+    "mtime": 1796518981.0493708,
+    "seen": 1796519917.3448753,
+    "ast_hash": "bb54241a23852bc3a137b8a87fd16d1d",
+    "semantic_hash": "bb54241a23852bc3a137b8a87fd16d1d",
+    "ast_empty": true
+  },
+  "graphify.sh": {
+    "mtime": 1796519154.1011841,
+    "seen": 1796519917.3448818,
+    "ast_hash": "911ed3ee0a867ccb786a9287e944093b",
+    "semantic_hash": "911ed3ee0a867ccb786a9287e944093b"
+  },
+  "scripts/crawler/__init__.py": {
+    "mtime": 1796518981.0523677,
+    "seen": 1796519917.3449306,
+    "ast_hash": "089a18c2687585e5bd47e683e1b19667",
+    "semantic_hash": "089a18c2687585e5bd47e683e1b19667"
+  },
+  "scripts/crawler/dataset_compiler.py": {
+    "mtime": 1796518981.0524125,
+    "seen": 1796519917.3449597,
+    "ast_hash": "b348075a351fc4a8c1c480b67f6abcc9",
+    "semantic_hash": "b348075a351fc4a8c1c480b67f6abcc9"
+  },
+  "scripts/crawler/passive_fetcher.py": {
+    "mtime": 1796518981.0524125,
+    "seen": 1796519917.3449843,
+    "ast_hash": "46ca541c39f64b5ec5e87b6f505e4fb3",
+    "semantic_hash": "46ca541c39f64b5ec5e87b6f505e4fb3"
+  },
+  "scripts/crawler/run_pipeline.py": {
+    "mtime": 1796518981.0524125,
+    "seen": 1796519917.3450074,
+    "ast_hash": "3029701dbb4d169ff718f57a3391a091",
+    "semantic_hash": "3029701dbb4d169ff718f57a3391a091"
+  },
+  "scripts/crawler/schema.py": {
+    "mtime": 1796518981.0524125,
+    "seen": 1796519917.3450303,
+    "ast_hash": "265679d3676b277ec5e0ff1e79a89bbf",
+    "semantic_hash": "265679d3676b277ec5e0ff1e79a89bbf"
+  },
+  "scripts/crawler/seed_harvester.py": {
+    "mtime": 1796518981.0524125,
+    "seen": 1796519917.3450546,
+    "ast_hash": "07b3fb7fbd8a7864de0fee62d539def6",
+    "semantic_hash": "07b3fb7fbd8a7864de0fee62d539def6"
+  },
+  "scripts/crawler/signal_extractor.py": {
+    "mtime": 1796518981.0524125,
+    "seen": 1796519917.3450778,
+    "ast_hash": "92ea4cfa87faf3cde68605d990bc0acc",
+    "semantic_hash": "92ea4cfa87faf3cde68605d990bc0acc"
+  },
+  "scripts/submission_helper.py": {
+    "mtime": 1796518981.0524125,
+    "seen": 1796519917.3451004,
+    "ast_hash": "3cfff6ba871b1d7b53ea13719b953d6d",
+    "semantic_hash": "3cfff6ba871b1d7b53ea13719b953d6d"
+  },
+  "scripts/tests/test_dataset_compiler.py": {
+    "mtime": 1796518981.0524125,
+    "seen": 1796519917.3451219,
+    "ast_hash": "2dd0e1da2a8c326a9af31dbb347da076",
+    "semantic_hash": "2dd0e1da2a8c326a9af31dbb347da076"
+  },
+  "scripts/tests/test_passive_fetcher.py": {
+    "mtime": 1796518981.0528882,
+    "seen": 1796519917.3451457,
+    "ast_hash": "1709124266afc19df8f66a9d11dcef82",
+    "semantic_hash": "1709124266afc19df8f66a9d11dcef82"
+  },
+  "scripts/tests/test_seed_harvester.py": {
+    "mtime": 1796518981.0528882,
+    "seen": 1796519917.3451684,
+    "ast_hash": "f812b230262b09d51b1de62e64efc49b",
+    "semantic_hash": "f812b230262b09d51b1de62e64efc49b"
+  },
+  "scripts/tests/test_signal_extractor.py": {
+    "mtime": 1796518981.0528882,
+    "seen": 1796519917.3451903,
+    "ast_hash": "fe1ba816efc0ae68af9e8204653d76f0",
+    "semantic_hash": "fe1ba816efc0ae68af9e8204653d76f0"
+  },
+  "scripts/tests/test_submission_helper.py": {
+    "mtime": 1796518981.0528882,
+    "seen": 1796519917.3452125,
+    "ast_hash": "85f351a063f1aac0073b94bbc2e962ce",
+    "semantic_hash": "85f351a063f1aac0073b94bbc2e962ce"
+  },
+  "submissions/_SAMPLE/claims.json": {
+    "mtime": 1796518981.053118,
+    "seen": 1796519917.3452358,
+    "ast_hash": "5bd948e47fb894654302799e61168c5d",
+    "semantic_hash": "5bd948e47fb894654302799e61168c5d",
+    "ast_empty": true
+  },
+  "docs/agents/adr/000-template.md": {
+    "mtime": 1796518981.0491524,
+    "seen": 1796519917.345237,
+    "ast_hash": "8c22a4f7f2d2e2e5940a25717305fff6",
+    "semantic_hash": "8c22a4f7f2d2e2e5940a25717305fff6"
+  },
+  "docs/agents/adr/001-evidence-tree-and-page-map.md": {
+    "mtime": 1796518981.0493708,
+    "seen": 1796519917.3452625,
+    "ast_hash": "de0466836ce63eddd56e8f487697138c",
+    "semantic_hash": "de0466836ce63eddd56e8f487697138c"
+  },
+  "docs/agents/adr/005-quota-ledger.md": {
+    "mtime": 1796518981.0493708,
+    "seen": 1796519917.3452868,
+    "ast_hash": "a57848b11ffad527d3d17e73227385e6",
+    "semantic_hash": "a57848b11ffad527d3d17e73227385e6"
+  },
+  "submissions/_SAMPLE/dossier.md": {
+    "mtime": 1796518981.0531614,
+    "seen": 1796519917.3453107,
+    "ast_hash": "5c579a45942bdec97b79a8aacc623cd7",
+    "semantic_hash": "5c579a45942bdec97b79a8aacc623cd7"
+  },
+  "templates/dossier/README.md": {
+    "mtime": 1796518981.0531993,
+    "seen": 1796519917.3453336,
+    "ast_hash": "b8443d64d422fa96d58d710da7470a42",
+    "semantic_hash": "b8443d64d422fa96d58d710da7470a42"
+  }
+}
