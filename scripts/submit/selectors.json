@@ -1,0 +1,79 @@
+{
+  "_comment": "Selector profile for the imphnen.dev Hackathon 303 submit page. Candidates are tried in order; the first that resolves to an element wins. Edit this file, not portal.py, when the portal markup changes.",
+  "submit_url": "https://imphnen.dev/hackaton-anti-judol/submit",
+  "update_url_template": "https://imphnen.dev/hackaton-anti-judol/submit?update={portal_submission_id}",
+  "login_path_fragment": "/hackaton-anti-judol/masuk",
+  "selectors": {
+    "seed_domain_input": [
+      "input[name='seed_domain']",
+      "input[name='domain']",
+      "input[name='seedDomain']",
+      "input[id='seed_domain']",
+      "input[id='domain']",
+      "input[placeholder*='domain' i]",
+      "input[placeholder*='Domain' i]",
+      "input[type='text'][name*='domain' i]",
+      "form input[type='text']:not([name*='claims' i])"
+    ],
+    "claims_file_input": [
+      "input[type='file'][name='claims']",
+      "input[type='file'][name='claims_file']",
+      "input[type='file'][name='claimsJson']",
+      "input[type='file'][id='claims']",
+      "input[type='file'][accept*='json']",
+      "input[type='file'][accept*='.json']"
+    ],
+    "claims_textarea": [
+      "textarea[name='claims']",
+      "textarea[name='claims_json']",
+      "textarea[name='claimsJson']",
+      "textarea[id='claims']",
+      "textarea[placeholder*='claims' i]",
+      "textarea[placeholder*='JSON' i]"
+    ],
+    "dossier_file_input": [
+      "input[type='file'][name='dossier']",
+      "input[type='file'][name='dossier_file']",
+      "input[type='file'][name='dossierPdf']",
+      "input[type='file'][id='dossier']",
+      "input[type='file'][accept*='pdf']",
+      "input[type='file'][accept*='.pdf']"
+    ],
+    "turnstile_markers": [
+      ".cf-turnstile",
+      "[data-sitekey]",
+      "iframe[src*='challenges.cloudflare.com']",
+      "iframe[src*='turnstile']",
+      "div[id^='cf-chl-widget']",
+      "input[name='cf-turnstile-response']",
+      "textarea[name='cf-turnstile-response']"
+    ],
+    "submit_button": [
+      "button[type='submit']",
+      "form button[type='submit']",
+      "button:has-text('Submit')",
+      "button[id='submit']",
+      "button[name='submit']",
+      "input[type='submit']"
+    ],
+    "confirmation_container": [
+      "[data-testid='submission-confirmation']",
+      "[data-testid='success']",
+      ".submission-confirmation",
+      ".alert-success",
+      "[role='status']",
+      "[role='alert']",
+      "main"
+    ]
+  },
+  "confirmation_id_patterns": [
+    "\\bSUB-[A-Za-z0-9_-]{3,}\\b",
+    "submission[_ -]?id[:\\s#]+([A-Za-z0-9_-]{4,})"
+  ],
+  "confirmation_url_patterns": [
+    "https?://[^/]+/hackaton-anti-judol/submit(?:ted)?/[A-Za-z0-9_-]{3,}",
+    "https?://[^/]+/hackaton-anti-judol/submission/[A-Za-z0-9_-]{3,}",
+    "https?://[^/]+/hackaton-anti-judol/[A-Za-z0-9_-]*confirmed[A-Za-z0-9_-]*",
+    "/hackaton-anti-judol/(?:submission|submit)/[A-Za-z0-9_-]{3,}"
+  ]
+}
