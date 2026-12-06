@@ -28,9 +28,12 @@
 datasets/judol_sites_unique.txt (48 brand names) + manual/Netra seeds + crt.sh
    │
    ▼  SearXNG JSON API (SEARXNG_URL, default http://localhost:8888)
-   │  query templates + noise-domain exclusion + pacing
+   │  query templates + noise-domain exclusion + pacing (seed_source="searxng")
    ▼
 Stage 1: seed_harvester.py ──► seeds.jsonl (normalized, eTLD+1 deduped)
+   ▲
+   │  --input state/link.csv or docs/agents/SEEDS-live.csv (via HOST_KEYS: domain)
+   │  from scripts/scanner/run_scan.py (urlscan + Meta Ad Library, implemented on main)
    │
    ▼
 Stage 2: passive_fetcher.py ──► fetched.jsonl + evidence/<etld1>/ (headers, dns, whois, page.html)
@@ -41,6 +44,8 @@ Stage 3: signal_extractor.py ──► enriched.jsonl (keywords, raw quotes, tra
    ▼
 Stage 4: dataset_compiler.py ──► state/osint_crawl_dataset.csv + state/osint_crawl_summary.json
 ```
+
+**Handoff from `scripts/scanner/`:** `run_scan.py` (urlscan + Meta Ad Library) writes scored leads to `state/link.csv` and `docs/agents/SEEDS-live.csv`. Because `seed_harvester.py` already reads `.csv` rows via `HOST_KEYS = ("domain", "url", "host", "hostname", "site")`, `python3 scripts/crawler/run_pipeline.py --input state/link.csv` feeds scanner leads directly into Stage 2–4 passive capture and `state/osint_crawl_dataset.csv` compilation. SearXNG brand discovery (`seed_source="searxng"`) complements `scanner` rather than replacing `urlscan` or `adlibrary`.
 
 ---
 
@@ -78,7 +83,7 @@ curl -sS "${SEARXNG_URL:-http://localhost:8888}/search?q=example&format=json" | 
 ### 3.2 Pacing & Noise Filtering
 
 * **Pacing:** Space queries (recommended `1.5–3.0 s` delay + jitter per request) to avoid upstream search-engine CAPTCHAs and `429` blocks.
-* **Noise-domain exclusion:** Drop non-target platforms before emitting `seeds.jsonl`—including social media (`youtube.com`, `youtu.be`, `facebook.com`, `instagram.com`, `tiktok.com`, `x.com`, `twitter.com`, `reddit.com`), wikis/forums (`wikipedia.org`, `kaskus.co.id`, `quora.com`), app stores (`play.google.com`, `apps.apple.com`), and code/doc hosts (`github.com`).
+* **Noise-domain exclusion:** Drop non-target platforms (exact host or subdomain) before emitting `seeds.jsonl`, staying aligned with `scanner.precision.NOISE_HOSTS` (`scripts/scanner/precision.py`)—including Indonesian marketplaces & chat/map shorteners (`shopee.co.id`, `lazada.co.id`, `tokopedia.com`, `bukalapak.com`, `blibli.com`, `wa.me`, `maps.app.goo.gl`, `amazon.com`), social media (`youtube.com`, `youtu.be`, `facebook.com`, `instagram.com`, `tiktok.com`, `x.com`, `twitter.com`, `reddit.com`), wikis/forums (`wikipedia.org`, `kaskus.co.id`, `quora.com`), app stores (`play.google.com`, `apps.apple.com`), and code/doc hosts (`github.com`). Reuse or keep synchronized with `scanner.precision.NOISE_HOSTS`.
 
 ---
 
@@ -106,7 +111,7 @@ Extracted result URLs are normalized via `schema.normalize_domain()` and collaps
 
 In `signal_extractor.py`:
 * `SERIES_PATTERNS` already matches Class 1 (`alexis17`, `pawpaw4d`), and should be extended to cover Class 3 (`j200m`) and Class 2 compound-judol brands (`pulauwin`, `garudahoki`, `koislot`, `pokerbola`) when paired with `JUDOL_KEYWORDS` hits.
-* `JUDOL_KEYWORDS` should include missing high-frequency brand/content roots observed in the dataset: `"gacha"`, `"hoki"`, `"slot win"` / `"win"` (phrase-anchored to avoid English false positives).
+* `JUDOL_KEYWORDS` should include `"gacha"` and phrase-anchored high-frequency forms (`"slot hoki"`, `"link hoki"`, `"situs hoki"`, `"slot win"`). Do **not** add bare `"hoki"` (or bare `"win"`) as a standalone decisive `JUDOL_KEYWORDS` hit without corroboration: `scripts/scanner/precision.py` classifies `"hoki"` (alongside `"toto"`, `"bandar"`, `"4d"`, `"rtp"`, `"jackpot"`) in `AMBIGUOUS` because `"hoki"` is an ordinary Indonesian word meaning "lucky". Either phrase-anchor `"hoki"` as above or flag `"hoki"` / `"toto"` / `"4d"` as ambiguous tokens requiring `>= 2` distinct hits or `SERIES_PATTERNS` / brand-series corroboration before treating a page as a judol candidate.
 
 ---
 
