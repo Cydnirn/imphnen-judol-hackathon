@@ -42,10 +42,6 @@
       "evidence_page": 8
     },
     {
-      "item_code": "DEEP_ENV",
-      "evidence_page": 10
-    },
-    {
       "item_code": "ACT_TICKET",
       "evidence_page": 11,
       "ref_id": "HS-2291-XYZ"
@@ -65,7 +61,7 @@
     "Google Ad Library"
   ],
   "ai_used": [
-    "deepseek/deepseek-v4.1-flash:uncensored via api.netra.sh"
+    "deepseek/deepseek-v4.1-flash:uncensored via Netra (api.netraruntime.com)"
   ],
   "contact": "ketua@example.com"
 }

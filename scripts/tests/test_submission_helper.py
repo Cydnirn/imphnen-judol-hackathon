@@ -142,10 +142,14 @@ class TestAddClaimSubcommand(unittest.TestCase):
             rc, _, err = run_cli(["add-claim", "--submission", str(sub), "--code", "EVID_BASIC", "--page", "2"])
             self.assertEqual(rc, 0, err)
 
-            # Invalid code rejected
+            # Invalid code rejected (including DEEP_* excluded on imphnen.dev)
             rc, _, err = run_cli(["add-claim", "--submission", str(sub), "--code", "NOT_A_CODE", "--page", "2"])
             self.assertNotEqual(rc, 0)
             self.assertIn("unknown item_code", err)
+
+            rc_deep, _, err_deep = run_cli(["add-claim", "--submission", str(sub), "--code", "DEEP_ENV", "--page", "7"])
+            self.assertNotEqual(rc_deep, 0)
+            self.assertIn("unknown item_code", err_deep)
 
             # Page < 1 rejected
             rc, _, err = run_cli(["add-claim", "--submission", str(sub), "--code", "EVID_ACTIVE", "--page", "0"])
@@ -263,9 +267,10 @@ class TestScorePreviewMath(unittest.TestCase):
             (sh.REPO_ROOT / "docs" / "contoh-claims.json").read_text(encoding="utf-8")
         )
         res = sh.compute_score(contoh["claims"])
-        self.assertEqual(res["raw_sum"], 32)
+        # docs/contoh-claims.json includes DEEP_ENV (3 pts), which is excluded by live imphnen.dev rules: 32 - 3 = 29
+        self.assertEqual(res["raw_sum"], 29)
         self.assertEqual(res["act_best_points"], 3)
-        self.assertEqual(res["subtotal"], 32)
+        self.assertEqual(res["subtotal"], 29)
         self.assertEqual(res["capped_score"], 20)
         self.assertTrue(res["point5_gate_ok"])
         self.assertTrue(res["juri_gate_ok"])
@@ -320,7 +325,7 @@ class TestScorePreviewMath(unittest.TestCase):
             shutil.copy2(sh.REPO_ROOT / "docs" / "contoh-claims.json", sub / "claims.json")
             rc, out, err = run_cli(["score-preview", "--submission", str(sub)])
             self.assertEqual(rc, 0, err)
-            self.assertIn("Raw total (unique) : 32", out)
+            self.assertIn("Raw total (unique) : 29", out)
             self.assertIn("Capped score       : 20 / 20", out)
 
 

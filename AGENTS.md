@@ -10,13 +10,23 @@
 ## 1. What this repository is
 
 This repository is the team's working area for **Hackathon 303 — Berantas Web
-Ilegal di Indo** (IMPHNEN, supported by AMD and Netra Runtime). The deliverable is
-not software: it is a stream of **submissions**, each one seed domain +
-`claims.json` + one dossier PDF, built from reproducible evidence.
+Ilegal di Indo** (IMPHNEN, 5–6 December 2026, supported by AMD and Netra Runtime).
+For the concise competition brief, submission requirements, accepted 30-code
+`item_code` catalogue, and live-adapted example submission, read `CONTEXT.md` first.
+
+The deliverable is not software: it is a stream of **submissions**, built from
+reproducible public-page evidence. Each submission consists of:
+1. `seed_domain` (one normalized domain),
+2. `claims.json`, and
+3. one dossier PDF (max 25 MB, text layer required).
+
+Submit via the Submit page at `imphnen.dev/hackaton-anti-judol` (sample
+`claims.json` and dossier PDF are also downloadable there).
 
 | Path | What it is | Owner agent | Edit policy |
 |---|---|---|---|
-| `docs/handbook-hackathon-303.md` / `.pdf` | **Handbook Peserta v1.0.** The rules, the scoring system, Lampiran A–E. Overrides imphnen.dev on any difference. | none | **Read-only for all agents** |
+| `CONTEXT.md` | **Live project & competition brief.** Follows what `imphnen.dev` actually accepts (overrides Handbook v1.0 on differences, e.g. `DEEP_*` items are not accepted). | Orchestrator | Orchestrator only |
+| `docs/handbook-hackathon-303.md` / `.pdf` | **Handbook Peserta v1.0.** Full rules, scoring system, Lampiran A–E. Subordinate to live `imphnen.dev` acceptance rules (`CONTEXT.md`) where they differ. | none | **Read-only for all agents** |
 | `docs/contoh-submission.md` / `.pdf` | Dummy dossier (SUB-000123). A format model, not a style limit. | none | **Read-only** |
 | `docs/contoh-claims.json` | Canonical `claims.json` example referenced by Lampiran B. | none | **Read-only** |
 | `docs/agents/` | Contract, workload board, environment, ADRs, reports. | Orchestrator | Orchestrator only |
@@ -46,10 +56,12 @@ scripts/
   validate_submission.py        ← mechanical part of Gates G0–G5
 ```
 
-### Decided constraints and stack (2026-12-03, Handbook v1.0)
+### Decided constraints and stack (2026-12-03, Handbook v1.0 + live `imphnen.dev` rules)
 
-Agents must not re-open these. The handbook is the record; this table is a
-convenience copy. When they disagree, the handbook wins.
+Agents must not re-open these. Where Handbook v1.0 and live `imphnen.dev`
+acceptance rules (`CONTEXT.md`) differ — specifically dropping `DEEP_*` items
+(public-page evidence only), using `https://api.netraruntime.com/v1`, and
+redacting victim/user PII — **live `imphnen.dev` rules (`CONTEXT.md`) win**.
 
 | Concern | Decision |
 |---|---|
@@ -66,15 +78,17 @@ convenience copy. When they disagree, the handbook wins.
 | Milestones | `ACT_*` items are **not summed**; the highest one counts |
 | Duplicates | Second finder of a cluster gets **0.1× cluster points, max 5** (confirmation credit) |
 | Audit | Top 50 provisional submissions plus wildcard/discretionary slots; final score is binding, provisional is not |
-| Mandatory AI | **Netra Runtime**, `https://api.netra.sh/v1` (OpenAI-compatible), model `deepseek/deepseek-v4.1-flash:uncensored`, **30 RPM** per key, zero data retention. Key valid 5–12 Dec 2026 |
+| Mandatory AI | **Netra Runtime**, `https://api.netraruntime.com/v1` (OpenAI-compatible), model `deepseek/deepseek-v4.1-flash:uncensored`, **30 RPM** per key, zero data retention. Key active from opening until submit close (5 Dec 00:00 – 6 Dec 00:00 WIB) |
 | AI proof | Either the imphnen dashboard usage log **or** `ai_used` in `claims.json` + a "Metode" paragraph in the dossier |
 | Communication | Official email (team leader) and the participant WhatsApp group only. 2×24 h response duty during audit |
 | Top-20 duty | Within 3×24 h of announcement: tools list (model, version, purpose), 500–1500 word write-up, feedback |
 
 ## 2. Non-negotiable rules
 
-1. **Handbook first.** Every claim, cap, and deadline cites the handbook section it
-   comes from (e.g. `HB §6.1`, `Lampiran A.3`). If a rule is not in the handbook,
+1. **Live portal rules (`CONTEXT.md`) + Handbook first.** Every claim, cap, and
+   deadline cites `CONTEXT.md` or the handbook section it comes from (e.g.
+   `HB §6.1`, `Lampiran A`). Where Handbook v1.0 and live `imphnen.dev` rules
+   differ, live `imphnen.dev` rules (`CONTEXT.md`) win. If a rule is in neither,
    it is not a rule — it is a question for the human owner.
 2. **Evidence before claim, and it must be reproducible.** A claim enters
    `claims.json` only after an artefact under `evidence/` supports it, the artefact
@@ -100,18 +114,18 @@ convenience copy. When they disagree, the handbook wins.
    `headers.txt`, `dns.txt`, `whois.txt`, `page.html`, `shot.png` stay on disk until
    the audit window closes, hashed, unmodified. Never delete or "clean up" an
    evidence directory after submitting.
-7. **`DEEP_WRITE` needs a before/after pair and a completed rollback.** It is the
-   only item that permits touching the target, and the value depends on proof that
-   the change was reverted (Lampiran A.3). No rollback evidence, no claim. If the
-   rollback has not been performed, the task is not done and the submission does
-   not ship.
-8. **Privacy follows HB §12, not instinct.** Deposit account numbers and account
-   holder names are public on the deposit page — include them. NIK, phone numbers,
-   addresses, user emails, and leaked credentials found in the evidence are
-   **attached as-is, unredacted**, because half-published values defeat
-   verification. The dossier is a public document the moment it is sent; treat it
-   that way. The one hard line is the *team's* own secrets (§6) — those are never
-   in the dossier.
+7. **Public-page, read-only investigation only (no `DEEP_*` items).** Live
+   `imphnen.dev` rules reject all `DEEP_*` items (`.git`, `.env`, log viewers,
+   database dumps, `DEEP_WRITE`). Agents must collect evidence strictly from
+   publicly accessible pages using read-only GET/HEAD requests — never write to,
+   modify, or probe non-public endpoints on any target.
+8. **Privacy follows live `imphnen.dev` public-dossier rules (`CONTEXT.md`).**
+   Publicly displayed deposit account numbers, account holder names, e-wallets,
+   and QRIS/NMIDs on deposit pages may be included. All **victim or user
+   personal data** (NIK, personal phone numbers, addresses, user emails) and any
+   **raw credentials** MUST be **redacted** before inclusion. The dossier is a
+   public document the moment it is sent; treat it that way. The team's own
+   secrets (§6) never enter the dossier.
 9. **Every AI conclusion is re-checked by a human.** "The model said it is judol" is
    not evidence (HB §9.2 no. 14 → `[KOREKSI]`). AI may classify, extract, translate,
    summarize, and group; the claim and the score remain the team's.
@@ -126,7 +140,7 @@ convenience copy. When they disagree, the handbook wins.
 | **Orchestrator** | this file, `docs/agents/*`, handbook §5/§6/§9 | `docs/agents/`, `scripts/`, root env/ignore files, quota ledger state | another agent's `submissions/<id>/` |
 | **Recon / Discovery agent** | handbook §8, `CONTRACTS.md` §3–4, `REC-*` rows | its own seed discovery notes, `scripts/netra_client.py expand` output | target sites beyond GET/HEAD; `claims.json` of another submission |
 | **Cluster & Payment/Ads analyst** | handbook §6.3/§8 no. 4, Lampiran A.2/A.4, `INV-*` cluster rows | cluster tables, payment/ad extraction, signal-class evidence | submitting; editing dossier text outside its sections |
-| **Deep-Access & Takedown agent** | Lampiran A.3/A.5, HB §8 no. 6–7, §12 | `DEEP_*` findings, abuse/takedown tickets and `ref_id`s | any write to a target without owner approval (`DEEP_WRITE`); external filings without escalation |
+| **Takedown & Abuse agent** | `CONTEXT.md`, Lampiran A.5, HB §8 no. 7 | abuse/takedown tickets, `ref_id`s, and before/after effect tracking | any write or non-public probing on a target; external filings without escalation |
 | **Dossier & QA verifier** | Lampiran D, Lampiran C, `validate_submission.py` | dossier assembly, page mapping, Gate runs, final `claims.json` | changing a claim's substance; inventing evidence to satisfy a gate |
 
 Routing:
@@ -135,7 +149,7 @@ Routing:
 |---|---|---|
 | Finding new seeds, keyword variants, category triage | Recon | G0 |
 | Grouping domains, favicon/tracker/SAN/APK correlation, payment and ad extraction | Cluster analyst | G1, G2 |
-| `.git`/`.env`/log/sourcemap reads, abuse-desk and Komdigi filings, effect tracking | Deep-access | G1, G5 |
+| Abuse-desk, registrar, CDN, ad-network, and Komdigi filings, effect tracking | Takedown & Abuse | G1, G5 |
 | Dossier layout, page numbers, PDF limits, claims↔page consistency, pre-submit checklist | Dossier & QA | G4, G5 |
 | Rate budget, cluster slots, cooldown, archival | Orchestrator | G3, G6, G7 |
 | A rule conflict, a new category, a `tidak_yakin` call, a full-point slot decision | Human owner | — |
@@ -232,11 +246,11 @@ not the command that would have run.
 
 Escalate to the human owner — do not decide — if the task would:
 
-- perform a **`DEEP_WRITE`** on any target, or any write beyond GET/HEAD;
+- perform **any write or active probing** beyond passive public-page GET/HEAD on a target (all `DEEP_*` items are out of scope);
 - file an **external report** (abuse desk, registrar, hosting, CDN, ad network, Play
   Store, Komdigi/TrustPositif) or answer audit correspondence on the team's behalf;
-- handle a **victim PII edge case** where HB §12's "attach as-is" rule and §9.1 no. 11
-  appear to collide;
+- handle an **ambiguous PII edge case** where it is unclear whether a phone number
+  or identifier belongs to a public deposit rail vs. a victim/user (default: redact);
 - set `category_claim` to **`tidak_yakin`** (or upgrade it to a confident category);
 - **spend a full-point cluster slot (#1–4)** or commit the team past 60 full-point
   submissions;
@@ -261,6 +275,7 @@ The full board is `docs/agents/WORKLOAD.md`. Summary:
 
 ```
 AGENTS.md                     ← you are here (orchestrator)
+CONTEXT.md                    ← live competition & project brief (imphnen.dev rules, 30 codes)
 docs/
   handbook-hackathon-303.md   ← read-only: the rules (v1.0, 3 Dec 2026)
   contoh-submission.md        ← read-only: dummy dossier, format model

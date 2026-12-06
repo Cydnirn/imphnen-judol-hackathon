@@ -69,7 +69,7 @@ An ADR is one page: context, options, decision, consequences, rollback. It lives
 `docs/agents/adr/NNN-title.md`, starts from `adr/000-template.md`, is written by the
 orchestrator and accepted by the human owner. **Open** decisions block the tasks that
 depend on them; none is open on this board. A decision touching privacy handling,
-external reporting or `DEEP_WRITE` is never taken by an agent (`AGENTS.md` §9).
+external reporting, or non-public probing is never taken by an agent (`AGENTS.md` §9).
 
 ## Phase P0 — Setup, environment and Netra AI wiring
 
@@ -129,16 +129,16 @@ reason for each and an explicit note that a fifth is worth half.
 ## Phase P2 — Deep investigation
 
 Exit criterion: each chosen cluster has ≥10 verified domains across ≥2 independent
-signal classes, an extracted payment rail, an ad/redirect audit and recorded passive
-deep-access results — enough for `KLASTER_10`, `PAY_*`, `ADS_*` and, later, a
-point-5-capable action.
+signal classes, an extracted payment rail, and an ad/redirect audit — enough for
+`KLASTER_10`, `PAY_*`, `ADS_*` and, later, a point-5-capable action (public-page
+evidence only; `DEEP_*` items are excluded on `imphnen.dev`).
 
 | ID | Task | Refs | Owner | Depends | Size | Done when | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
 | INV-01 | Cluster expansion to ≥10 domains per cluster across ≥2 independent signal classes, deduped by eTLD+1, each member with its own evidence page | Lampiran A.2, HB §6.3 no. 4, §13.6; ADR-003 | Cluster analyst | REC-03 | L | `KLASTER_10` is defensible: 10+ registrable domains, per-domain evidence, one row per signal class, weak signals labelled weak | blocked | Waiting on REC-03. A weak-signal-only cluster is refused by `AGENTS.md` §2, not merely discouraged — `KLASTER_SIG1` is 1 point because one signal class alone is not a cluster claim. |
 | INV-02 | Payment rail extraction from the public deposit page: bank, e-wallet, QRIS/NMID, VA prefix, minimums, hours | Lampiran A.4 `PAY_*`, HB §12 no. 1 | Payment analyst | INV-01 | M | `PAY_BANK`/`PAY_EWALLET`/`PAY_QRIS`/`PAY_VA` each have a deposit-page screenshot where the value is readable; holder names are the ones displayed on that page | blocked | Waiting on INV-01. `PAY_VA` is AUTO (the prefix identifies the gateway); naming the gateway is a SEMI inference and is written as one. Account numbers and holder names are public here — including them is correct (§12.1). |
 | INV-03 | Ad network, tracker audit and redirect chain (≤5 hops) captured from the DevTools network panel | Lampiran A.4 `ADS_*`, HB §8 no. 4 | Cluster analyst | INV-01 | M | tracker ids (GA/GTM/AdSense/Pixel), the ad network, and a numbered hop-by-hop chain with the shared `clickid` | blocked | Waiting on INV-01. `ADS_REDIRECT` caps at 5 hops — a longer chain is truncated and said to be truncated, not extended. `LEGAL_INCONSISTENT` is SEMI: state the inconsistency, not an accusation. |
-| INV-04 | Passive deep-access checks: `.git`, `.env`, directory listing, log viewer, sourcemap, SQL/zip backup — read-only, no writes, no credential use | Lampiran A.3, HB §8 no. 6, §12 no. 5 | Deep-access | INV-01, PLT-03 | M | each probe has a status code and, where open, a quoted excerpt with variable **names and values**; anything closed is recorded as closed and not claimed | blocked | Waiting on INV-01. A 403 is "not open, not claimed" — never a finding. `DEEP_WRITE` is an owner escalation gate (`AGENTS.md` §9), out of scope here. |
+| INV-04 | *(Deprecated)* Passive deep-access checks (`.git`, `.env`, log viewers, etc.) | `CONTEXT.md` (live portal rules) | Takedown | INV-01, PLT-03 | M | N/A — skipped because `imphnen.dev` rejects all `DEEP_*` items (public-page evidence only) | skipped | Disabled per live `imphnen.dev` rules (`CONTEXT.md`). Do not probe non-public endpoints or claim `DEEP_*`. |
 
 ## Phase P3 — Verified actions and effect tracking
 
@@ -160,7 +160,7 @@ volume once a cluster hits the 20-point cap.
 
 | ID | Task | Refs | Owner | Depends | Size | Done when | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
-| DOS-01 | Build the 10-section text-layer PDF: cover with integrity statement, verbatim `claims.json`, active evidence, judol elements, cluster, payments, ads, deep access, actions, closing | Lampiran D, HB §5.2, §9.1 no. 7 | Dossier & QA | INV-02, INV-03, INV-04, ACT-03, PLT-05 | L | `build_dossier.py` exits 0; page N holds section N; every `evidence_page` resolves; integrity statement matches what was actually done | blocked | Tooling done (PLT-05); content blocked on INV/ACT. One PDF per submission — a find-and-replace reuse across seeds is `[KOREKSI]` (§9.1 no. 7). State the pre-cap and post-cap number instead of hiding the cap. |
+| DOS-01 | Build the 10-section text-layer PDF: cover with integrity statement, verbatim `claims.json`, active evidence, judol elements, cluster, payments, ads, AI method, actions, closing | Lampiran D, `CONTEXT.md`, HB §5.2, §9.1 no. 7 | Dossier & QA | INV-02, INV-03, ACT-03, PLT-05 | L | `build_dossier.py` exits 0; page N holds section N; every `evidence_page` resolves; integrity statement matches what was actually done | blocked | Tooling done (PLT-05); content blocked on INV/ACT. One PDF per submission — a find-and-replace reuse across seeds is `[KOREKSI]` (§9.1 no. 7). State the pre-cap and post-cap number instead of hiding the cap. |
 | DOS-02 | Run the Lampiran C pre-submit gate check (G0–G7) and fix every FAIL before the form is opened | Lampiran C, HB §5.1–5.2; ADR-004 | QA verifier | DOS-01, PLT-04 | S | `run_gates.py` prints no FAIL; every WARN has a one-line human decision recorded | blocked | Waiting on DOS-01. A WARN with no recorded decision is treated as a FAIL by the QA verifier, so "we'll look at it later" cannot reach the submit form. |
 | DOS-03 | Paced submission at 5-minute intervals, ledger consulted before each send, raw evidence archived immediately after | HB §5.3, §5.4; ADR-005 | Orch + human owner | DOS-02, PLT-04 | M | `quota_ledger.py check` exit 0 before each submit, `record` after; `submissions/<ID>/submitted.json` written with the id and instant | blocked | Only the human owner submits; the agent prepares and verifies. The cooldown is **per team**, so exactly one submitter at a time — two agents submitting in parallel burns the 5-minute budget and desynchronises the ledger. |
 
@@ -178,11 +178,10 @@ assembled from records already kept rather than reconstructed from memory.
 
 These are not backlog items. A request for any of them is a stop-and-escalate.
 
-- **Any write to a target site**, except an owner-approved `DEEP_WRITE` with a
-  before/after pair and a completed rollback (Lampiran A.3, `AGENTS.md` §9).
-- **Using the deeper access found**: no login with harvested credentials, no pulling a
-  data dump through an open panel, no lateral movement. Reading what is publicly
-  served is in scope; using it is not (HB §8 no. 6 authorises open, unauth access).
+- **Any write or non-public probing on a target site** — `imphnen.dev` accepts
+  public-page evidence only and rejects all `DEEP_*` items (`CONTEXT.md`, `AGENTS.md` §2 no. 7, §9).
+- **Harvesting or publishing victim/user PII or raw credentials** — redact all
+  victim/user NIK, personal phone numbers, addresses, emails, and credentials.
 - **Subdomain farming**: listing many subdomains of one operator as separate findings.
   Extra subdomains are confirmation credit at best (HB §9.2 no. 12, §13.6).
 - **Mass reporting** dead, parked or non-judol domains to inflate volume

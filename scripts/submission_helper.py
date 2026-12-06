@@ -30,7 +30,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
 DEFAULT_CONTRACTS_MD = REPO_ROOT / "docs" / "agents" / "CONTRACTS.md"
 DEFAULT_TEMPLATE_TEX = "templates/dossier/dossier.tex"
-DEFAULT_AI_USED = "deepseek/deepseek-v4.1-flash:uncensored via api.netra.sh"
+DEFAULT_AI_USED = "deepseek/deepseek-v4.1-flash:uncensored via Netra (api.netraruntime.com)"
 
 WIB = timezone(timedelta(hours=7))
 MAX_PDF_BYTES = 25 * 1024 * 1024
@@ -39,7 +39,7 @@ CLUSTER_CAP = 20
 CATEGORIES: tuple[str, ...] = ("judol", "penipuan", "ilegal_lain", "tidak_yakin")
 REF_ID_REQUIRED_CODES: set[str] = {"ACT_TICKET", "ACT_ADUAN"}
 
-# Canonical 40-code Lampiran A catalogue: item_code -> (points, class)
+# Canonical 30-code live catalogue (CONTEXT.md / CONTRACTS.md): item_code -> (points, class)
 CATALOGUE: dict[str, tuple[int, str]] = {
     # A.1 Bukti dasar
     "EVID_BASIC": (1, "AUTO"),
@@ -53,17 +53,7 @@ CATALOGUE: dict[str, tuple[int, str]] = {
     "KLASTER_3": (3, "AUTO"),
     "KLASTER_10": (3, "AUTO"),
     "KLASTER_DOSSIER": (3, "SEMI"),
-    # A.3 Akses lebih dalam
-    "DEEP_DIRLIST": (2, "AUTO"),
-    "DEEP_SOURCEMAP": (2, "AUTO"),
-    "DEEP_GIT": (3, "AUTO"),
-    "DEEP_LOG": (3, "AUTO"),
-    "DEEP_ENV": (3, "AUTO"),
-    "DEEP_PMA": (3, "SEMI"),
-    "DEEP_SQL": (3, "AUTO"),
-    "DEEP_SOURCE": (3, "SEMI"),
-    "DEEP_DATA": (4, "SEMI"),
-    "DEEP_WRITE": (4, "SEMI"),
+    # A.3 Akses lebih dalam (DEEP_* excluded — not accepted by imphnen.dev)
     # A.4 Uang dan legal
     "LEGAL_CLAIM": (2, "AUTO"),
     "LEGAL_INCONSISTENT": (3, "SEMI"),
@@ -111,7 +101,7 @@ LAMPIRAN_C_ITEMS: list[tuple[int, str, str]] = [
     (7, "G2", "Subdomain dikelompokkan ke domain terdaftar (eTLD+1), tidak ganda"),
     (8, "G5", "Tidak ada NIK, nomor HP non-deposit, atau kredensial tak disengaja"),
     (9, "G4", "Screenshot menampilkan URL & waktu, tidak diedit (cek manifest hash)"),
-    (10, "G5", "Jika memakai DEEP_WRITE: perubahan sudah dikembalikan (manual)"),
+    (10, "G5", "Bukti hanya dari halaman publik (tanpa DEEP_* dan tanpa write ke target)"),
     (11, "G4", "PDF <= 25 MB dan memiliki text layer"),
     (12, "G0", "Nomor tiket/aduan (ref_id) ditulis persis seperti situs asalnya"),
 ]
@@ -121,7 +111,7 @@ LAMPIRAN_C_ITEMS: list[tuple[int, str, str]] = [
 # Domain, catalogue, hashing, and JSON helpers
 # --------------------------------------------------------------------------- #
 def load_catalogue(contracts_path: Path | str | None = None) -> dict[str, tuple[int, str]]:
-    """Load the 40-code Lampiran A catalogue from CONTRACTS.md if available, else built-in."""
+    """Load the 30-code live catalogue from CONTRACTS.md if available, else built-in."""
     path = Path(contracts_path) if contracts_path else DEFAULT_CONTRACTS_MD
     if path.is_file():
         parsed: dict[str, tuple[int, str]] = {}

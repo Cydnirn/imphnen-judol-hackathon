@@ -14,9 +14,9 @@ Read top to bottom; the first source that speaks wins.
 
 | Rank | Source | Scope | Notes |
 |---|---|---|---|
-| 1 | **`docs/handbook-hackathon-303.md`** (Peserta v1.0, 3 Dec 2026) | scoring, prohibitions, schedule, file limits | "Handbook ini menggantikan ketentuan penilaian yang tercantum pada situs imphnen.dev bila terdapat perbedaan" (Ketentuan keberlakuan). `AGENTS.md` §2.1 fixes this as rank 1 |
-| 2 | **Official email (team leader) + WhatsApp peserta group** | *amendments to the handbook*, audit correspondence, deadline relief | "Perubahan hanya sah bila diumumkan panitia melalui email resmi dan grup WhatsApp peserta" (Ketentuan keberlakuan) — so a change reaches us only through these two channels, and the handbook remains rank 1 until one does. A private message to a juror is not a channel and is not processed (§9.2 no. 15) |
-| 3 | `imphnen.dev/hackaton-anti-judol` + dashboard | registration, submission form, API key, provisional scoreboard | Loses to the handbook on any scoring question; fills only what the handbook leaves silent |
+| 1 | **Live `imphnen.dev` portal rules (`CONTEXT.md`)** | accepted `item_code`s (no `DEEP_*`), Netra endpoint (`api.netraruntime.com/v1`), victim PII redaction | Overrides Handbook v1.0 wherever the live submission portal enforces stricter/different rules (`AGENTS.md` §2.1) |
+| 2 | **`docs/handbook-hackathon-303.md`** (Peserta v1.0, 3 Dec 2026) | scoring, prohibitions, schedule, file limits | Authoritative for all scoring/audit rules not superseded by live portal acceptance rules |
+| 3 | **Official email (team leader) + WhatsApp peserta group** | *amendments*, audit correspondence, deadline relief | Official committee announcements and 2×24 h audit communication. A private message to a juror is not a channel (§9.2 no. 15) |
 | 4 | `docs/contoh-submission.md` / `.pdf` / `contoh-claims.json` | *format* only | "Pakai itu sebagai gambaran format, bukan sebagai pembatas gaya." The dossier is a dummy with real defects (`CONTRACTS.md` §9.1, §9.2); `contoh-claims.json` is the canonical **schema** (Lampiran B) |
 | 5 | This file, `AGENTS.md`, `docs/agents/*` | internal working rules | Never overrides 1–3. A rank-4 format model never overrides a rank-2 rule |
 
@@ -65,7 +65,7 @@ Canonical example is `docs/contoh-claims.json` (Lampiran B). Keys, in that order
   ],
   "cluster_claim": ["slot123-login.com", "slot123-rtp.net", "hoki123-slot.com"],
   "tools_used": ["curl", "crt.sh", "urlscan.io", "Google Ad Library"],
-  "ai_used": ["deepseek/deepseek-v4.1-flash:uncensored via api.netra.sh"],
+  "ai_used": ["deepseek/deepseek-v4.1-flash:uncensored via Netra (api.netraruntime.com)"],
   "contact": "ketua@example.com"
 }
 ```
@@ -116,12 +116,14 @@ validator groups by eTLD+1 using the two-label suffix list in
 | `slot123.co.id`, `promo.slot123.co.id` | `slot123.co.id` | one domain |
 | `slot123-login.com` | `slot123-login.com` | its own domain |
 
-## 4. Lampiran A — the item_code catalogue
+## 4. Lampiran A — the live `item_code` catalogue (30 codes)
 
-Copied verbatim from `docs/handbook-hackathon-303.md` Lampiran A. **40 codes.**
-Points are on the 1–5 scale of §6.1. `AUTO` = machine-decidable, `SEMI` = machine
-plus sampling, `JURI` = human assessment required (§6.4). A code that is not in
-this table does not exist and scores nothing.
+Derived from `docs/handbook-hackathon-303.md` Lampiran A and filtered to the **30
+codes accepted by `imphnen.dev`** (`CONTEXT.md`). All 10 `DEEP_*` codes from
+Lampiran A.3 are **excluded** because the submission portal accepts public-page
+evidence only. Points are on the 1–5 scale of §6.1. `AUTO` = machine-decidable,
+`SEMI` = machine plus sampling, `JURI` = human assessment required (§6.4). A code
+that is not in this table does not exist and scores nothing.
 
 ### 4.1 Bukti dasar
 
@@ -143,20 +145,12 @@ this table does not exist and scores nothing.
 | KLASTER_10 | 3 | AUTO | ≥10 domain terverifikasi |
 | KLASTER_DOSSIER | 3 | SEMI | Timeline rotasi domain, peta jaringan, arsip lengkap |
 
-### 4.3 Akses lebih dalam
+### 4.3 Akses lebih dalam (`DEEP_*` — disabled on `imphnen.dev`)
 
-| item_code | Poin | Kelas | Dasar klaim |
-|---|---|---|---|
-| DEEP_DIRLIST | 2 | AUTO | Directory listing atau bucket CDN terbuka |
-| DEEP_SOURCEMAP | 2 | AUTO | Sourcemap atau JS bundle terbaca |
-| DEEP_GIT | 3 | AUTO | .git terbuka (config, HEAD) |
-| DEEP_LOG | 3 | AUTO | Log viewer / /telescope / /horizon terbaca |
-| DEEP_ENV | 3 | AUTO | .env terbaca, nama dan nilai variabel dilampirkan |
-| DEEP_PMA | 3 | SEMI | phpMyAdmin/Adminer terbuka, dibaca saja |
-| DEEP_SQL | 3 | AUTO | Backup .sql atau .zip terbaca |
-| DEEP_SOURCE | 3 | SEMI | Source direkonstruksi dari .git, diarsipkan dengan hash |
-| DEEP_DATA | 4 | SEMI | Isi data benar-benar terbaca (tabel user/bet/transaksi) |
-| DEEP_WRITE | 4 | SEMI | Write access terbukti, before-after, sudah dikembalikan |
+All 10 `DEEP_*` codes (`DEEP_DIRLIST`, `DEEP_SOURCEMAP`, `DEEP_GIT`, `DEEP_LOG`,
+`DEEP_ENV`, `DEEP_PMA`, `DEEP_SQL`, `DEEP_SOURCE`, `DEEP_DATA`, `DEEP_WRITE`)
+are **not accepted** by `imphnen.dev` (`CONTEXT.md`) and are omitted from the
+active catalogue so `scripts/validate_submission.py --catalogue` rejects them.
 
 ### 4.4 Uang dan legal
 
@@ -188,7 +182,7 @@ this table does not exist and scores nothing.
 | ACT_MULTIRAIL | 5 | SEMI | ≥2 jalur tindakan aktif sekaligus |
 | ACT_FULL | 5 | JURI | Klaster ≥10 + payment rail + ≥2 takedown + dossier reproducible |
 
-**Class distribution:** 23 AUTO, 14 SEMI, 3 JURI (`PAY_DOSSIER`, `ACT_AD`,
+**Class distribution:** 16 AUTO, 11 SEMI, 3 JURI (`PAY_DOSSIER`, `ACT_AD`,
 `ACT_FULL`). `scripts/validate_submission.py --catalogue docs/agents/CONTRACTS.md`
 asserts that this table and the validator's embedded copy are identical, so a typo
 in either is a gate failure rather than a silent scoring error.
@@ -199,8 +193,6 @@ in either is a gate failure rather than a silent scoring error.
 |---|---|
 | `KLASTER_SIG1` | one signal class only — *never* sufficient alone for a cluster claim as evidence. `KLASTER_SIG2` is the minimum defensible claim (§6.3 protocol step 4; §8 no. 4 "Wajib lintas kelas sinyal") |
 | `KLASTER_3`, `KLASTER_10` | dedup by eTLD+1 first (§3.4); "domain terverifikasi" means each has its own evidence page |
-| `DEEP_WRITE` | the *only* item that permits touching the target; before/after and a completed rollback are part of the claim (§12.5, Lampiran C) |
-| `DEEP_ENV`, `DEEP_DATA`, `DEEP_PMA` | read-only. No writes, no logins with guessed credentials, no exploitation |
 | `PAY_*` | the account/owner name is claimable **because** it is publicly displayed on the deposit page (§12.1) — not because it was obtained from anywhere else |
 | `ACT_*` | milestone: the highest one counts, never the sum (§6.1, §A.5 heading) |
 | `ACT_BLOCK`, `ACT_NXDOMAIN`, `ACT_AD` | require a documented **baseline** before the action, or the delta cannot be proven (§7.1 no. 4) |
@@ -248,16 +240,16 @@ team level:
 A team that reports a cluster first but documents it thinly loses the dossier and
 action points to whoever documents it properly.
 
-### 5.3 Worked example (reproduces the sample dossier)
+### 5.3 Worked example (adapted from the sample dossier)
 
-Claims: `EVID_BASIC` 1, `LINK_ALT` 2, `KLASTER_SIG2` 2, `KLASTER_3` 3, `PAY_BANK`
-4, `PAY_QRIS` 4, `PAY_VA` 4, `ADS_NETWORK` 3, `ADS_REDIRECT` 3, `DEEP_ENV` 3,
-`ACT_TICKET` 3.
+Claims (live 30-code set, excluding unaccepted `DEEP_ENV`): `EVID_BASIC` 1,
+`LINK_ALT` 2, `KLASTER_SIG2` 2, `KLASTER_3` 3, `PAY_BANK` 4, `PAY_QRIS` 4,
+`PAY_VA` 4, `ADS_NETWORK` 3, `ADS_REDIRECT` 3, `ACT_TICKET` 3.
 
 ```
-raw sum          = 32
-ACT_* highest    = 3  (one ACT_* claimed; it counts once)
-subtotal         = 32
+raw sum          = 29  (32 in original handbook dummy before DEEP_ENV removal)
+ACT_* highest    = 3   (one ACT_* claimed; it counts once)
+subtotal         = 29
 capped (20/cluster) = 20      <- "Total di atas batas cap. Sesuai Handbook
                                  Bagian 6, skor yang berlaku adalah 20."
 ```
@@ -302,7 +294,7 @@ items change nothing but page count.
 | 5 | Klaster | domain table, signal per class, SAN, APK, **methodological caveat** |
 | 6 | Pembayaran | instrument table, deposit-page screenshot |
 | 7 | Iklan | ad network, tracker, redirect chain |
-| 8 | Akses lebih dalam | status of `.git`/`.env`/log, quoted log lines |
+| 8 | Metode | which parts of the workflow used Netra AI (Gate G3); `DEEP_*` is omitted |
 | 9 | Tindakan | abuse ticket table, complaint numbers, effect status at submit |
 | 10 | Penutup dan kontak | closing statement, contact |
 
@@ -351,9 +343,9 @@ Both must exist, and both must be true. The sample dossier's wording, adapted:
 - no DOM element was modified while capturing;
 - personal data included is limited to what the site itself publishes (deposit-page
   account holder names);
-- DeepSeek Uncensored via Netra was used for *this* list of tasks, and every claim
-  was verified manually against the raw HTTP response;
-- if `DEEP_WRITE` was claimed, the change was reverted.
+- DeepSeek Uncensored via Netra (`api.netraruntime.com`) was used for *this* list
+  of tasks, and every claim was verified manually against the raw HTTP response;
+- all evidence was collected passively from public pages only (no writes, no `DEEP_*`).
 
 Deleting or hiding part of the dossier after submission to look better is
 `[KOREKSI]` (§9.2 no. 13).
@@ -374,11 +366,11 @@ Deleting or hiding part of the dossier after submission to look better is
 
 | Item | Value | Source |
 |---|---|---|
-| Base URL | `https://api.netra.sh/v1` (OpenAI-compatible) | §4.1 |
+| Base URL | `https://api.netraruntime.com/v1` (OpenAI-compatible) | `CONTEXT.md` (live-tested) |
 | Model id | `deepseek/deepseek-v4.1-flash:uncensored` | §4.1; confirmed in `GET /v1/models` |
 | Rate limit | **30 RPM** per key; excess answers `429`, no penalty, retry after a pause | §4.1, §13.3 |
 | Key | one per team, issued to the lead's email, visible in the imphnen dashboard | §4.1 |
-| Key lifetime | 5–12 Dec 2026 | §4.1 |
+| Key lifetime | 5 Dec 00:00 – 6 Dec 00:00 WIB (active from opening until submit close) | `CONTEXT.md` |
 | Retention | **zero data retention** — prompts and responses are not stored by the provider | §4.1, §13.4 |
 | Metering | usage is recorded by the committee for audit and survey | §4.1 |
 
@@ -425,15 +417,14 @@ gate so that "gate green" and "checklist done" mean the same thing.
 | 5 | Setiap `item_code` punya halaman bukti yang benar-benar mendukung | **G1** | partly — `evidence_page` range and section (G0/G4) are mechanical; "supports it" is not |
 | 6 | Klaster dibentuk dari ≥2 kelas sinyal, bukan hanya NS pair atau IP | **G2** | partly — size and dedup yes, independence by reading |
 | 7 | Subdomain sudah dikelompokkan ke domain terdaftar, tidak dihitung berkali-kali | **G2** | yes — eTLD+1 grouping |
-| 8 | Tidak ada NIK, nomor HP, atau kredensial mentah di dossier | **G5** | yes, with a documented conflict (§9) |
+| 8 | Tidak ada NIK, nomor HP, atau kredensial mentah di dossier | **G5** | yes — redact victim/user PII & credentials (`CONTEXT.md`) |
 | 9 | Screenshot menampilkan URL dan waktu, tidak diedit | **G4** | partly — hashes yes, "unedited" by inspection |
-| 10 | Kalau memakai `DEEP_WRITE`: perubahan sudah dikembalikan | **G5** | no — before/after artefact required |
+| 10 | Bukti hanya dari halaman publik (tanpa `DEEP_*` / tanpa write ke target) | **G5** | yes — `DEEP_*` excluded from live catalogue |
 | 11 | PDF ≤25 MB dan punya text layer | **G4** | yes |
 | 12 | Nomor tiket/aplikasi ditulis persis seperti di situs asalnya | **G0** | no — compare character by character |
 
-Note item 8 against the handbook's own §12.2, which says NIK and phone numbers may
-be attached as-is if they are part of the evidence. See §9 — the conflict is real
-and is escalated, not resolved by an agent.
+Note item 8: resolved in favor of `CONTEXT.md` and Lampiran C #8 — victim/user
+PII and raw credentials are **redacted** (see §9.1).
 
 Two gates are ours, not Lampiran C's, and they still block a submission:
 
@@ -449,23 +440,20 @@ handbook imposes elsewhere and this team enforces at the same moment.
 
 Both are recorded here because an agent must not silently pick a side.
 
-### 9.1 Privacy: Lampiran C #8 vs §12.2
+### 9.1 Privacy: Resolved in favor of redaction (`CONTEXT.md` + Lampiran C #8)
 
 | Source | Says |
 |---|---|
+| `CONTEXT.md` (live rule) | Public deposit accounts (bank, e-wallet, QRIS/NMID) may be shown; victim/user PII (NIK, personal phone, address, email) and credentials **must be redacted**. |
 | Lampiran C #8 | "Tidak ada NIK, nomor HP, atau kredensial mentah di dossier" |
-| §12.2 | "NIK, nomor HP, alamat, dan email pengguna: lampirkan apa adanya bila itu bagian dari bukti. Tidak perlu meredaksi." |
-| §12.5 | "Lampirkan semua yang Anda temukan, lengkap dengan nilainya … Potongan yang setengah-setengah menyulitkan verifikasi." |
 | §9.2 no. 11 | sending sensitive personal data (NIK, victim phone numbers, leaked credentials) *to the dossier or the group* is [KOREKSI] |
 
-Reading that reconciles them: §9.2 no. 11 is about **victim** data pulled from a
-database, §12.2 is about data already public on the page, and Lampiran C #8 is the
-conservative default. The compliant position is therefore: never seek victim PII,
-never paste a bulk dump of it, and when a specific record is the evidence itself
-(one bet row, one user table row proving `DEEP_DATA`), include the row and record
-the decision in an ADR. `scripts/validate_submission.py` flags any NIK-shaped
-16-digit run and any mobile number outside a deposit page as WARN → human decision.
-**Never a silent pass.**
+**Team policy:** Public deposit-page accounts are kept visible as `PAY_*` evidence.
+All victim/user PII (NIK, non-deposit personal phone numbers, home addresses, user
+emails) and any raw credentials are **redacted** before dossier compilation.
+`scripts/validate_submission.py` flags any NIK-shaped 16-digit run, mobile number
+outside a deposit page, or credential-like `key=value` assignment as WARN so a
+human verifies redaction before submission. **Never a silent pass.**
 
 ### 9.2 The sample dossier's page references are off by one
 
