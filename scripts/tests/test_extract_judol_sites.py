@@ -71,11 +71,38 @@ def _names(komentar: str, komentar_clean: str = "") -> list[str]:
         ("pantes tongkrongan maen alexis17", "alexis17"),
         ("hoki berlipat ganda ikutan pawpaw4d , rekomendasi banget !", "pawpaw4d"),
         ("Gue buka YouTube, yang direkomendasiin isinya PULAUWIN semua.", "pulauwin"),
+        # Regression cases discovered during full-dataset audit
+        ("alexis'17 gua bru maen bentar , lngsg jepe", "alexis17"),
+        ("gue udah nemu jalan ninja gue : a.l.e.x.i.s.1.7", "alexis17"),
+        ("Kemenangan besar menunggu Anda di PULAU.7.7.7", "pulau777"),
+        ("si kocak nonggol mu ni ░P░U░L░A░U░W░I░N░", "pulauwin"),
+        ("░M░░A░░N░░U░░T░░8░░8░  terbaik pokoknya", "manut88"),
+        ("░M𝑨 N 𝑼 𝑻88░ selalu jadi alternatif", "manut88"),
+        ("kang semir lagi jam gacirr nihh22:25 BЦKIƬ888", "bukit888"),
+        ("Hidup lebih seru di 1:08🅱️UK𝐼𝑇 ８8𝟴", "bukit888"),
+        ("𝔾 Ã ل Ã ℍ 𝟭 𝟯 𝟴 ..Terpopuler masakini❤️", "gajah138"),
+        ("yang belum rasain maxwin GA RU DA SATU TIGA DELAPAN..Sudah Pasti Jepe", "garuda138"),
+        ("M𝗮𝘯𝐝𝗮𝑙𝗶𝒌𝐚-tujuhtujuh bro , gw main disini", "mandalika77"),
+        ("𝙈@𝘯𝐝𝘼LIK𝘼7𝟟 selalu gacor", "mandalika77"),
+        ("𝙈𝗮𝘯𝐝𝘼L!K𝘼7𝟟 mantap", "mandalika77"),
+        ("Haadiir selalu Mas ★𝗠𝗮𝗻dalika77★", "mandalika77"),
+        ("Semoga rezeki dari 𝐀𝐇𝑀A𝐃𝙏𝑂𝘛Omembawa kebaikan bagi semua!", "ahmadtoto"),
+        ("A𝙃𝑀А𝘋𝐓𝙊𝑇Оpatut dicoba", "ahmadtoto"),
+        ("M𝗮𝘯𝐝𝗮𝑙𝗶𝒌𝐚𝟟𝟳 1:16 mantap", "mandalika77"),
+        ("𝗠𝗮𝗻𝘂𝘁𝟴𝟴★11:43,★𝗠𝗮𝗻𝘂𝘁𝟴𝟴 mantap", "manut88"),
+        ("PulΛᴜ𝟽𝟽𝟽 cepat prosesnya", "pulau777"),
+        ("pułαυ777 sangat cepat", "pulau777"),
+        ("aer𝘖 88 menawarkan pendekatan berbeda", "aero88"),
+        ("04:20 p u l a u w i n muncul", "pulauwin"),
+        ("si zaki wedey k o i s l o t mantap", "koislot"),
+        ("𝗺𝗮𝗶𝗻 𝘀𝗮𝗷𝗮 𝗱𝗶 M𝗮𝘯𝐝𝗮𝑙𝗶𝒌𝐚𝟟𝟳!", "mandalika77"),
+        ("Β 𝐎 𝐖 𝕆 𝟩 𝟕 20 gacor", "bowo77"),
     ],
 )
 def test_extract_pass1_obfuscations(comment: str, expected: str) -> None:
     names = _names(comment)
     assert expected in names, f"Expected {expected!r} in {names!r} for {comment!r}"
+    assert "ekswin" not in names
 
 
 @pytest.mark.parametrize(
@@ -89,6 +116,11 @@ def test_extract_pass1_obfuscations(comment: str, expected: str) -> None:
         "sering2 main modal 50k dapat 2jt x100",
         "s1tus gac0r sl0t bener2 mantap apa2 lancar",
         "buset tv segede gitu , main pes gawang gawang keliatan kalih",
+        "Hidup jadi tenang setelah 𝗦𝗵𝑜ᒪᗩţ auto jepee pahala!",
+        "auto 𝙢ekswin gampang beres2 abis2 gokil2 kisi2 server2",
+        "pelayanan vip member 24 jam full tergacor ngecuan fairplay",
+        "bayangkan ivan motors masukin aston martin one 77 , gokil",
+        "uτang 𝙠elar 𝙜ara-gara sald𝙤 𝘣oong gaмpang",
     ],
 )
 def test_extract_pass1_rejects_false_positives(comment: str) -> None:
@@ -132,6 +164,27 @@ def test_process_rows_filters_label0_and_unglues_pass2() -> None:
     assert "sibukweton88" not in counts
     assert cleaned[-1]["extracted_sites"] == ""
     assert variants["alexis17"]
+
+
+def test_process_rows_pass2_split_syllables_and_leetspeak() -> None:
+    rows = [
+        {"komentar": "main garudahoki mantap", "label": "1", "komentar_clean": "main garudahoki"},
+        {"komentar": "-GA RU DA HO KI.Pernah ngasih gua jepe 8jt", "label": "1", "komentar_clean": "ga ru da ho ki"},
+        {"komentar": "Dah ah tobat gk maenGaruda-hoki lg", "label": "1", "komentar_clean": "maengaruda hoki"},
+        {"komentar": "p͓̽u͓̽l͓̽a͓̽u͓̽w͓̽i͓̽n͓̽ seru", "label": "1", "komentar_clean": "pulauwin"},
+        {"komentar": "gas pulauwin lagi", "label": "1", "komentar_clean": "gas pulauwin"},
+        {"komentar": "05:35 ⚡️Ｐ ＵＬ 4 Ｕ Ｗ 1 Ｎ ⚡️", "label": "1", "komentar_clean": "pul4uw1n"},
+        {"komentar": "main p͟͟u͟͟l͟͟a͟͟u͟͟777 mantap", "label": "1", "komentar_clean": "pulau777"},
+        {"komentar": "gas pulau777", "label": "1", "komentar_clean": "pulau777"},
+        {"komentar": "Ngelag? Enggak! p u I a u 7 7 7 emang top.", "label": "1", "komentar_clean": "pulau777"},
+    ]
+    cleaned, counts, _ = process_rows(rows)
+    assert counts["garudahoki"] == 3
+    assert counts["pulauwin"] == 3
+    assert "pul4uw1n" not in counts
+    assert counts["pulau777"] == 3
+    assert "puiau777" not in counts
+    assert all(r["extracted_sites"] for r in cleaned)
 
 
 def test_run_pipeline_end_to_end(tmp_path: Path) -> None:
