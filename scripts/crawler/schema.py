@@ -48,13 +48,21 @@ CSV_COLUMNS: list[str] = [
     "evidence_dir",
 ]
 
-# Two-label public suffixes met in Indonesian and regional hostnames. Not the full
+# Two-label public suffixes met in Indonesian and regional hostnames, plus the
+# free-host registries judol operators use as throwaways (ADR-006). Not the full
 # Public Suffix List — the subset that stops the common "subdomain counted as a
 # new domain" error. Mirrors validate_submission.MULTI_SUFFIX on purpose.
+#
+# The free-host block is not "foreign noise to delete": `akun-login.pages.dev` and
+# `ac-loginhtml-amp.pages.dev` are two operators, and without these entries both
+# collapse to `pages.dev`, so the second one is silently lost (ADR-006). Keep them.
 MULTI_SUFFIX: frozenset[str] = frozenset({
     "co.id", "ac.id", "or.id", "web.id", "sch.id", "go.id", "mil.id", "net.id",
     "biz.id", "my.id", "ponpes.id", "desa.id", "co.uk", "org.uk", "com.au",
     "co.jp", "com.sg", "com.my", "co.in", "com.br", "com.tr", "co.za",
+    # free-host registries: the registrable unit is the label before the registry
+    "pages.dev", "blogspot.com", "vercel.app", "netlify.app", "github.io",
+    "weebly.com", "web.app", "firebaseapp.com", "r2.dev", "workers.dev",
 })
 
 # ASCII hostname label: alphanumeric edges, hyphens allowed inside, 1-63 chars.
